@@ -1,8 +1,13 @@
 using Avalonia;
 using Avalonia.Headless;
 using Avalonia.Headless.XUnit;
+using Xunit;
 
 [assembly: AvaloniaTestApplication(typeof(MineLauncher.App.Tests.TestAppBuilder))]
+
+// Every headless test drives the one Avalonia dispatcher, so parallel collections would compete for the UI
+// thread and can deadlock when a test waits synchronously on file I/O.
+[assembly: CollectionBehavior(DisableTestParallelization = true)]
 
 namespace MineLauncher.App.Tests;
 

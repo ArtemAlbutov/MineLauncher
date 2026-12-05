@@ -13,7 +13,7 @@ public partial class CreateBuildWindow : Window
     public CreateBuildWindow()
     {
         InitializeComponent();
-        Opened += (_, _) => WindowChrome.ApplyDarkTitleBar(this);
+        Opened += (_, _) => WindowChrome.Attach(this);
         DataContextChanged += OnDataContextChanged;
     }
 

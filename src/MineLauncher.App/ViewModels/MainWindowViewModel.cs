@@ -31,6 +31,7 @@ public partial class MainWindowViewModel : ObservableObject
     private readonly ClipboardService _clipboard;
     private readonly UpdateService _updateService;
     private readonly SettingsViewModel _settings;
+    private DateTimeOffset? _sessionStartedAt;
     private UpdateInfo? _pendingUpdate;
     private readonly LogsViewModel _logs;
     private readonly HashSet<string> _accountsRequiringRelogin = new(StringComparer.OrdinalIgnoreCase);
@@ -110,6 +111,13 @@ public partial class MainWindowViewModel : ObservableObject
         // The saved build is restored while the window is built; the catalog must follow it without
         // waiting for the user to open the modpacks tab (its first refresh raises this once).
         Modpacks.InitialSelectionLoaded += (_, manifest) => ModsCatalog.SetModpack(manifest);
+
+        // The launch header names the active build and its memory: follow both from one place.
+        Modpacks.PropertyChanged += (_, e) =>
+        {
+            if (e.PropertyName is nameof(ModpacksViewModel.ActiveBuild) or nameof(ModpacksViewModel.HasAnyBuilds))
+                OnPropertyChanged(nameof(LaunchSummary));
+        };
 
         // The first refresh may already have finished before the event above was wired (the view model starts
         // it in its constructor): take whatever it selected, or the catalog stays empty until the tab is opened.
@@ -315,6 +323,7 @@ public partial class MainWindowViewModel : ObservableObject
             return;
         }
 
+        _sessionStartedAt ??= DateTimeOffset.UtcNow;
         _runningGames.Add(processId);
         _windowStowedForGame = true;
 
@@ -348,6 +357,8 @@ public partial class MainWindowViewModel : ObservableObject
             if (_runningGames.Count > 0)
                 return;
 
+            FinishSession();
+
             // The game is gone: the launcher may use the UI thread and normal priority again.
             _logs.SetUiActive(true);
             ApplyLauncherPriority(belowNormal: false);
@@ -365,6 +376,17 @@ public partial class MainWindowViewModel : ObservableObject
             RaiseGameRunningChanged();
             GameExited?.Invoke(this, EventArgs.Empty);
         });
+    }
+
+    /// <summary>Adds the finished session to the playtime statistics; a no-op when no session was tracked.</summary>
+    private void FinishSession()
+    {
+        if (_sessionStartedAt is not { } started)
+            return;
+
+        _sessionStartedAt = null;
+        _settings.RecordSessionAsync(DateTimeOffset.UtcNow - started)
+            .SafeFireAndForget(SetErrorStatus);
     }
 
     /// <summary>
@@ -466,6 +488,61 @@ public partial class MainWindowViewModel : ObservableObject
             return;
 
         CurrentSection = section;
+    }
+
+    // ---------- Launch screen header ----------
+
+    /// <summary>Greeting of the launch screen: time of day plus the signed-in player.</summary>
+    public string GreetingTitle
+    {
+        get
+        {
+            var greeting = DateTime.Now.Hour switch
+            {
+                < 5 => "Доброй ночи",
+                < 12 => "Доброе утро",
+                < 18 => "Добрый день",
+                _ => "Добрый вечер"
+            };
+
+            var name = SelectedAccount?.Account.Username;
+            return string.IsNullOrWhiteSpace(name) ? greeting : $"{greeting}, {name}";
+        }
+    }
+
+    /// <summary>One line under the greeting: what is ready to launch and how much memory it gets.</summary>
+    public string LaunchSummary
+    {
+        get
+        {
+            var build = Modpacks.ActiveBuild;
+            return build is null
+                ? "Сборки пока нет — создайте её, чтобы начать."
+                : $"{build.Name} готова к запуску. {MaxRamMb} МБ выделено.";
+        }
+    }
+
+    /// <summary>App bar search: filters the builds on the launch screen and, on Enter, the Modrinth catalog.</summary>
+    [ObservableProperty]
+    private string _launcherSearch = string.Empty;
+
+    partial void OnLauncherSearchChanged(string value) => Modpacks.BuildFilter = value;
+
+    /// <summary>
+    /// App bar search is deliberately local: it only filters the builds the user already has and never
+    /// redirects to the Modrinth catalog. Enter just brings the filtered list into view.
+    /// </summary>
+    public void SearchCatalog(string? query)
+    {
+        var text = query?.Trim() ?? string.Empty;
+        Modpacks.BuildFilter = text;
+        CurrentSection = "launch";
+
+        Status = text.Length == 0
+            ? string.Empty
+            : Modpacks.FilteredLaunchCards.Count > 0
+                ? $"Найдено сборок: {Modpacks.FilteredLaunchCards.Count}"
+                : "По вашим сборкам ничего не найдено";
     }
 
 
@@ -805,7 +882,7 @@ public partial class MainWindowViewModel : ObservableObject
     private int _maxRamMb = 4096;
 
     [ObservableProperty]
-    private string _status = "Готов";
+    private string _status = "Готово";
 
     [ObservableProperty]
     private double _progress;
@@ -898,6 +975,7 @@ public partial class MainWindowViewModel : ObservableObject
     partial void OnSelectedAccountChanged(AccountItemViewModel? value)
     {
         ActiveAccountRequiresRelogin = value?.RequiresRelogin ?? false;
+        OnPropertyChanged(nameof(GreetingTitle));
             if (value is not null)
                 ReloginMessage = $"Требуется повторный вход через {ProviderDisplayName(value.Account.ProviderId)}";
 
@@ -1164,6 +1242,8 @@ public partial class MainWindowViewModel : ObservableObject
 
     partial void OnMaxRamMbChanged(int value)
     {
+        OnPropertyChanged(nameof(LaunchSummary));
+
         // The RAM picker is the same setting as "DefaultMaxRamMb" on the settings screen.
         if (_settings.MaxRamMb != value)
             _settings.MaxRamMb = value;

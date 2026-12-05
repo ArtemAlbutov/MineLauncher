@@ -11,12 +11,12 @@ public partial class AccountsWindow : Window
         InitializeComponent();
         Opened += (_, _) =>
         {
-            WindowChrome.ApplyDarkTitleBar(this);
+            WindowChrome.Attach(this);
             DispatcherTimer.RunOnce(
                 () =>
                 {
                     if (IsVisible)
-                        WindowChrome.ApplyDarkTitleBar(this);
+                        WindowChrome.Attach(this);
                 },
                 TimeSpan.FromMilliseconds(250));
         };

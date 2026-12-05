@@ -16,7 +16,7 @@
       <TextBlock Grid.Column="0" Classes="h3" Text="{Binding Title}"
                  TextTrimming="CharacterEllipsis" MaxLines="1"
                  VerticalAlignment="Center" />
-      <Button Grid.Column="1" Classes="ghost compact" Content="Закрыть" Click="OnCloseClick"
+      <Button Grid.Column="1" Classes="m3text compact" Content="Закрыть" Click="OnCloseClick"
               AutomationProperties.Name="Закрыть просмотр скриншота" />
     </Grid>
 

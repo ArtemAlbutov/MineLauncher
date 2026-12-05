@@ -13,6 +13,7 @@
   <ItemGroup>
     <!-- CmlLib.Core.Installer.Forge 2.0.0, локально пропатчен: рекламный ForgeAdUrl обнулён,
          иначе установка Forge открывала adfoc.us в браузере. -->
+    <PackageReference Include="MaterialColorUtilities" Version="0.3.0" />
     <Reference Include="CmlLib.Core.Installer.Forge">
       <HintPath>..\..\libs\CmlLib.Core.Installer.Forge.dll</HintPath>
       <Private>true</Private>

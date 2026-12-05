@@ -15,7 +15,7 @@
   </PropertyGroup>
 
   <ItemGroup>
-    <!-- Default build icon (grass block), loaded through avares://. -->
+    <!-- In-app icon and images, loaded through avares://. -->
     <AvaloniaResource Include="Resources\**" />
     <!-- changelog.json is read by Changelog through avares://MineLauncher/Assets/... -->
     <AvaloniaResource Include="Assets\**" />

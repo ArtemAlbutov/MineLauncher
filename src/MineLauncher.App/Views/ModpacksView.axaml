@@ -4,36 +4,41 @@
              x:DataType="vm:ModpacksViewModel"
              xmlns:vm="using:MineLauncher.App.ViewModels">
 
-  <Grid RowDefinitions="Auto,Auto,*" RowSpacing="10" ClipToBounds="True">
-    <!-- Header -->
-    <Grid Grid.Row="0" ColumnDefinitions="*,Auto" ColumnSpacing="12">
-      <StackPanel Grid.Column="0" Spacing="2">
-        <TextBlock Classes="pageTitle" Text="Модпаки" />
-        <TextBlock Classes="hint" Text="Установленные сборки, каталог Modrinth и корзина." />
+  <Grid RowDefinitions="Auto,Auto,*" RowSpacing="16" ClipToBounds="True">
+
+    <!-- Header: the page says what it holds, the two imports sit on the right. -->
+    <Grid Grid.Row="0" ColumnDefinitions="*,Auto" ColumnSpacing="16">
+      <StackPanel Grid.Column="0" Spacing="4" VerticalAlignment="Center">
+        <TextBlock Classes="pageTitle" Text="Сборки" />
+        <TextBlock Classes="hint" Text="Всё, что установлено на этом компьютере, каталог Modrinth и корзина." />
       </StackPanel>
-      <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="7" VerticalAlignment="Center">
-        <Button Classes="ghost" Content="Подключить папку"
+      <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="8" VerticalAlignment="Center">
+        <Button Classes="outlined m3pill" Content="Подключить папку"
                 Command="{Binding AttachFolderCommand}"
                 ToolTip.Tip="Добавить существующую папку сборки без копирования: файлы и миры останутся на месте"
                 AutomationProperties.Name="Подключить существующую папку как сборку" />
-        <Button Classes="accent" Content="Импорт .mrpack"
-                Command="{Binding ImportCommand}"
-                AutomationProperties.Name="Импортировать модпак Modrinth" />
+        <Button Classes="accent m3pill" Command="{Binding ImportCommand}"
+                AutomationProperties.Name="Импортировать модпак Modrinth">
+          <StackPanel Orientation="Horizontal" Spacing="8">
+            <Path Classes="icon small" Data="{StaticResource IconPlus}" />
+            <TextBlock Text="Импорт .mrpack" VerticalAlignment="Center" />
+          </StackPanel>
+        </Button>
       </StackPanel>
     </Grid>
 
-    <!-- Tabs -->
-    <Border Grid.Row="1" Classes="segmented">
+    <!-- Segmented switch: three views of the same page. -->
+    <Border Grid.Row="1" Classes="m3track">
       <StackPanel Orientation="Horizontal" Spacing="2">
-        <Button Classes="tab" Classes.active="{Binding IsBuildsTab}"
+        <Button Classes="m3segment" Classes.active="{Binding IsBuildsTab}"
                 Content="Мои сборки"
                 Command="{Binding SelectTabCommand}" CommandParameter="builds"
                 AutomationProperties.Name="Мои сборки" />
-        <Button Classes="tab" Classes.active="{Binding IsCatalogTab}"
+        <Button Classes="m3segment" Classes.active="{Binding IsCatalogTab}"
                 Content="Каталог модпаков"
                 Command="{Binding SelectTabCommand}" CommandParameter="catalog"
                 AutomationProperties.Name="Каталог модпаков Modrinth" />
-        <Button Classes="tab" Classes.active="{Binding IsTrashTab}"
+        <Button Classes="m3segment" Classes.active="{Binding IsTrashTab}"
                 Content="Корзина"
                 Command="{Binding SelectTabCommand}" CommandParameter="trash"
                 AutomationProperties.Name="Корзина удалённых сборок" />
@@ -41,12 +46,13 @@
     </Border>
 
     <!-- ============ Мои сборки ============ -->
-    <Grid Grid.Row="2" ColumnDefinitions="300,Auto,*" MinWidth="0" ClipToBounds="True"
+    <Grid Grid.Row="2" ColumnDefinitions="330,Auto,*" MinWidth="0" ClipToBounds="True"
           IsVisible="{Binding IsBuildsTab}">
-      <Grid Grid.Column="0" RowDefinitions="Auto,*,Auto,Auto" RowSpacing="7" MinWidth="260" ClipToBounds="True">
+
+      <Grid Grid.Column="0" RowDefinitions="Auto,*,Auto,Auto" RowSpacing="10" MinWidth="290" ClipToBounds="True">
         <Grid Grid.Row="0" ColumnDefinitions="*,Auto">
-          <TextBlock Grid.Column="0" Classes="section" Text="УСТАНОВЛЕННЫЕ" />
-          <TextBlock Grid.Column="1" Classes="hint" Text="выберите строку" />
+          <TextBlock Grid.Column="0" Classes="label" Text="УСТАНОВЛЕННЫЕ" VerticalAlignment="Center" />
+          <TextBlock Grid.Column="1" Classes="hint" FontSize="10.5" Text="выберите сборку" />
         </Grid>
 
         <ListBox Grid.Row="1" Classes="plain"
@@ -55,32 +61,33 @@
                  AutomationProperties.Name="Список установленных модпаков">
           <ListBox.ItemTemplate>
             <DataTemplate x:DataType="vm:ModpackItemViewModel">
-              <Border Classes="card" Classes.active="{Binding IsActive}" Padding="10">
-                <Grid ColumnDefinitions="Auto,*" ColumnSpacing="9">
-                  <Border Grid.Column="0" Classes="iconTile" Width="34" Height="34">
+              <Border Classes="m3card" Classes.active="{Binding IsActive}" Padding="12"
+                      Margin="0,0,0,8" CornerRadius="20">
+                <Grid ColumnDefinitions="Auto,*" ColumnSpacing="12">
+                  <Border Grid.Column="0" Classes="iconBox">
                     <Panel>
                       <TextBlock Text="{Binding Initials}" Classes="accent" FontWeight="Bold"
-                                 FontSize="11" HorizontalAlignment="Center" VerticalAlignment="Center"
+                                 FontSize="12" HorizontalAlignment="Center" VerticalAlignment="Center"
                                  IsVisible="{Binding !HasIcon}" />
                       <Image Source="{Binding Icon}" Stretch="UniformToFill"
                              RenderOptions.BitmapInterpolationMode="HighQuality"
                              IsVisible="{Binding HasIcon}" />
                     </Panel>
                   </Border>
-                  <StackPanel Grid.Column="1" Spacing="3" ClipToBounds="True">
-                    <TextBlock Text="{Binding Name}" FontWeight="SemiBold" FontSize="12"
+                  <StackPanel Grid.Column="1" Spacing="5" ClipToBounds="True">
+                    <TextBlock Text="{Binding Name}" FontWeight="SemiBold" FontSize="14"
                                TextTrimming="CharacterEllipsis" MaxLines="1" />
                     <WrapPanel>
-                      <Border Classes="badge accent" Margin="0,0,4,2" IsVisible="{Binding IsActive}">
-                        <TextBlock Text="Активна" />
+                      <Border Classes="m3chip" Padding="9,3" Margin="0,0,5,0" IsVisible="{Binding IsActive}"
+                              Background="{DynamicResource AccentSubtleBrush}"
+                              BorderBrush="{DynamicResource BadgeAccentBorderBrush}" BorderThickness="1">
+                        <TextBlock Text="Активна" Classes="accent" FontSize="10.5" />
                       </Border>
-                      <Border Classes="badge" Margin="0,0,0,2">
-                        <TextBlock Text="{Binding SourceLabel}" />
+                      <Border Classes="m3chip" Padding="9,3">
+                        <TextBlock Text="{Binding SourceLabel}" FontSize="10.5" />
                       </Border>
                     </WrapPanel>
-                    <TextBlock Text="{Binding Summary}" Classes="hint"
-                               TextTrimming="CharacterEllipsis" MaxLines="1" />
-                    <TextBlock Text="{Binding ImportedAt}" Classes="hint" FontSize="11"
+                    <TextBlock Text="{Binding Summary}" Classes="hint" FontSize="10.5"
                                TextTrimming="CharacterEllipsis" MaxLines="1" />
                   </StackPanel>
                 </Grid>
@@ -94,127 +101,151 @@
         <TextBlock Grid.Row="3" Classes="hint" Text="{Binding Status}" TextWrapping="Wrap" />
       </Grid>
 
-      <GridSplitter Grid.Column="1" Width="12" Background="Transparent"
+      <GridSplitter Grid.Column="1" Width="14" Background="Transparent"
                     ResizeDirection="Columns" ResizeBehavior="PreviousAndNext"
                     AutomationProperties.Name="Изменить ширину колонок" />
 
       <ScrollViewer Grid.Column="2" VerticalScrollBarVisibility="Auto"
                     HorizontalScrollBarVisibility="Disabled" ClipToBounds="True">
-        <StackPanel Spacing="10" IsVisible="{Binding HasSelection}">
-          <!-- Selected build header -->
-          <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="11">
-            <Border Grid.Column="0" Classes="iconTile" Width="56" Height="56">
-              <Panel>
-                <TextBlock Text="{Binding SelectedModpack.Initials}" Classes="accent" FontWeight="Bold"
-                           FontSize="16" HorizontalAlignment="Center" VerticalAlignment="Center"
-                           IsVisible="{Binding !SelectedModpack.HasIcon}" />
-                <Image Source="{Binding SelectedModpack.Icon}" Stretch="UniformToFill"
-                       RenderOptions.BitmapInterpolationMode="HighQuality"
-                       IsVisible="{Binding SelectedModpack.HasIcon}" />
-              </Panel>
-            </Border>
-            <StackPanel Grid.Column="1" Spacing="2" VerticalAlignment="Center" ClipToBounds="True">
-              <WrapPanel>
-                <TextBlock Classes="h1" Text="{Binding SelectedModpack.Name}"
-                           TextTrimming="CharacterEllipsis" MaxLines="1" Margin="0,0,8,0" />
-                <Border Classes="badge accent" Margin="0,0,4,0" IsVisible="{Binding SelectedModpack.IsActive}">
-                  <TextBlock Text="Активна" />
-                </Border>
-                <Border Classes="badge" IsVisible="{Binding SelectedModpack.IsLinked}">
-                  <TextBlock Text="Папка" />
-                </Border>
-              </WrapPanel>
-              <TextBlock Classes="secondary" Text="{Binding SelectedModpack.Summary}"
-                         TextTrimming="CharacterEllipsis" MaxLines="1" />
-              <TextBlock Classes="hint" Text="{Binding SelectedModpack.ImportedAt}"
-                         TextTrimming="CharacterEllipsis" MaxLines="1" />
-            </StackPanel>
-            <StackPanel Grid.Column="2" Orientation="Horizontal" Spacing="6" VerticalAlignment="Top">
-              <Button Classes="ghost compact" Content="Открыть папку"
-                      Command="{Binding OpenFolderCommand}"
-                      AutomationProperties.Name="Открыть папку модпака" />
-              <Button Classes="ghost compact" Content="Сделать активной"
-                      IsVisible="{Binding !SelectedModpack.IsActive}"
-                      Command="{Binding SetActiveBuildCommand}"
-                      CommandParameter="{Binding SelectedModpack}"
-                      AutomationProperties.Name="Сделать сборку активной" />
-              <Button Classes="ghost compact" Content="Экспорт .mrpack"
-                      Command="{Binding ExportModpackCommand}"
-                      ToolTip.Tip="Сохранить сборку как .mrpack для Modrinth"
-                      AutomationProperties.Name="Экспортировать сборку в .mrpack" />
-              <Button Classes="danger compact" Content="Удалить"
-                      Command="{Binding DeleteCommand}"
-                      AutomationProperties.Name="Удалить модпак" />
-            </StackPanel>
-          </Grid>
+        <StackPanel Spacing="14" Margin="0,0,10,12" IsVisible="{Binding HasSelection}">
 
-          <Border Classes="notice" IsVisible="{Binding SelectedModpack.HasFileWarning}" Padding="8,6">
+          <!-- Selected build: a hero of its own, smaller than the launch hero. -->
+          <Border Classes="m3card" Padding="20">
+            <StackPanel Spacing="14">
+              <Grid ColumnDefinitions="Auto,*" ColumnSpacing="14">
+                <Border Grid.Column="0" Width="64" Height="64" CornerRadius="20"
+                        Background="{DynamicResource AccentSubtleBrush}" ClipToBounds="True">
+                  <Panel>
+                    <TextBlock Text="{Binding SelectedModpack.Initials}" Classes="accent" FontWeight="Bold"
+                               FontSize="19" HorizontalAlignment="Center" VerticalAlignment="Center"
+                               IsVisible="{Binding !SelectedModpack.HasIcon}" />
+                    <Image Source="{Binding SelectedModpack.Icon}" Stretch="UniformToFill"
+                           RenderOptions.BitmapInterpolationMode="HighQuality"
+                           IsVisible="{Binding SelectedModpack.HasIcon}" />
+                  </Panel>
+                </Border>
+
+                <StackPanel Grid.Column="1" Spacing="5" VerticalAlignment="Center" ClipToBounds="True">
+                  <TextBlock Classes="pageTitle" FontSize="26" Text="{Binding SelectedModpack.Name}"
+                             TextTrimming="CharacterEllipsis" MaxLines="1" />
+                  <StackPanel Orientation="Horizontal" Spacing="6">
+                    <Border Classes="m3chip" Padding="9,3" IsVisible="{Binding SelectedModpack.IsActive}"
+                            Background="{DynamicResource AccentSubtleBrush}"
+                            BorderBrush="{DynamicResource BadgeAccentBorderBrush}" BorderThickness="1">
+                      <TextBlock Text="Активна" Classes="accent" FontSize="10.5" />
+                    </Border>
+                    <Border Classes="m3chip" Padding="9,3" IsVisible="{Binding SelectedModpack.IsLinked}">
+                      <TextBlock Text="Папка на диске" FontSize="10.5" />
+                    </Border>
+                    <Border Classes="m3chip" Padding="9,3">
+                      <TextBlock Text="{Binding SelectedModpack.SourceLabel}" FontSize="10.5" />
+                    </Border>
+                  </StackPanel>
+                  <TextBlock Classes="hint" FontSize="11.5" Text="{Binding SelectedModpack.Summary}"
+                             TextTrimming="CharacterEllipsis" MaxLines="1" />
+                </StackPanel>
+              </Grid>
+
+              <WrapPanel>
+                <Button Classes="accent m3pill" Margin="0,0,8,0"
+                        Command="{Binding SetActiveBuildCommand}"
+                        CommandParameter="{Binding SelectedModpack}"
+                        IsVisible="{Binding !SelectedModpack.IsActive}"
+                        AutomationProperties.Name="Сделать сборку активной">
+                  <StackPanel Orientation="Horizontal" Spacing="7">
+                    <Path Classes="icon small" Data="{StaticResource IconCheck}" />
+                    <TextBlock Text="Сделать активной" VerticalAlignment="Center" />
+                  </StackPanel>
+                </Button>
+                <Button Classes="outlined m3pill" Margin="0,0,8,0" Content="Открыть папку"
+                        Command="{Binding OpenFolderCommand}"
+                        AutomationProperties.Name="Открыть папку модпака" />
+                <Button Classes="m3text m3pill" Content="Обложка…"
+                        Command="{Binding ChangeCoverCommand}"
+                        CommandParameter="{Binding SelectedModpack}"
+                        ToolTip.Tip="Своя картинка для этой сборки"
+                        AutomationProperties.Name="Сменить обложку сборки" />
+                <Button Classes="m3text m3pill" Content="Экспорт .mrpack"
+                        Command="{Binding ExportModpackCommand}"
+                        ToolTip.Tip="Сохранить сборку как .mrpack для Modrinth"
+                        AutomationProperties.Name="Экспортировать сборку в .mrpack" />
+                <Button Classes="danger m3pill" Content="Удалить"
+                        Command="{Binding DeleteCommand}"
+                        AutomationProperties.Name="Удалить модпак" />
+              </WrapPanel>
+            </StackPanel>
+          </Border>
+
+          <Border Classes="notice" IsVisible="{Binding SelectedModpack.HasFileWarning}" Padding="12,10">
             <TextBlock Classes="warning" Text="{Binding SelectedModpack.FileWarning}" TextWrapping="Wrap" MaxLines="3" />
           </Border>
 
-          <!-- Facts -->
-          <Border Classes="card">
-            <StackPanel Spacing="8">
-              <TextBlock Classes="section" Text="СВЕДЕНИЯ" />
-              <Grid ColumnDefinitions="*,*" ColumnSpacing="18" RowDefinitions="Auto,Auto" RowSpacing="8">
-                <StackPanel Grid.Row="0" Grid.Column="0" Spacing="1">
-                  <TextBlock Classes="label" Text="Загрузчик" />
-                  <TextBlock Text="{Binding SelectedModpack.Loader}" TextTrimming="CharacterEllipsis" MaxLines="1" />
+          <!-- Facts: two quiet columns inside one card. -->
+          <Border Classes="m3card">
+            <StackPanel Spacing="12">
+              <TextBlock Classes="label" Text="СВЕДЕНИЯ" />
+              <Grid ColumnDefinitions="*,*" ColumnSpacing="18" RowDefinitions="Auto,Auto" RowSpacing="14">
+                <StackPanel Grid.Row="0" Grid.Column="0" Spacing="2">
+                  <TextBlock Classes="hint" FontSize="10.5" Text="Загрузчик" />
+                  <TextBlock Text="{Binding SelectedModpack.Loader}" FontWeight="SemiBold"
+                             TextTrimming="CharacterEllipsis" MaxLines="1" />
                 </StackPanel>
-                <StackPanel Grid.Row="0" Grid.Column="1" Spacing="1">
-                  <TextBlock Classes="label" Text="Источник" />
-                  <TextBlock Text="{Binding SelectedModpack.SourceLabel}" TextTrimming="CharacterEllipsis" MaxLines="1" />
+                <StackPanel Grid.Row="0" Grid.Column="1" Spacing="2">
+                  <TextBlock Classes="hint" FontSize="10.5" Text="Источник" />
+                  <TextBlock Text="{Binding SelectedModpack.SourceLabel}" FontWeight="SemiBold"
+                             TextTrimming="CharacterEllipsis" MaxLines="1" />
                 </StackPanel>
-                <StackPanel Grid.Row="1" Grid.Column="0" Spacing="1" IsVisible="{Binding SelectedModpack.HasCustomRam}">
-                  <TextBlock Classes="label" Text="Память" />
-                  <TextBlock Text="{Binding SelectedModpack.RamLabel}" TextTrimming="CharacterEllipsis" MaxLines="1" />
+                <StackPanel Grid.Row="1" Grid.Column="0" Spacing="2" IsVisible="{Binding SelectedModpack.HasCustomRam}">
+                  <TextBlock Classes="hint" FontSize="10.5" Text="Память" />
+                  <TextBlock Text="{Binding SelectedModpack.RamLabel}" FontWeight="SemiBold"
+                             TextTrimming="CharacterEllipsis" MaxLines="1" />
                 </StackPanel>
-                <StackPanel Grid.Row="1" Grid.Column="1" Spacing="1">
-                  <TextBlock Classes="label" Text="Добавлена" />
-                  <TextBlock Text="{Binding SelectedModpack.ImportedAt}" TextTrimming="CharacterEllipsis" MaxLines="1" />
+                <StackPanel Grid.Row="1" Grid.Column="1" Spacing="2">
+                  <TextBlock Classes="hint" FontSize="10.5" Text="Добавлена" />
+                  <TextBlock Text="{Binding SelectedModpack.ImportedAt}" FontWeight="SemiBold"
+                             TextTrimming="CharacterEllipsis" MaxLines="1" />
                 </StackPanel>
               </Grid>
             </StackPanel>
           </Border>
 
-          <!-- Notes -->
-          <Border Classes="card">
-            <StackPanel Spacing="4">
-              <TextBlock Classes="section" Text="ЗАПУСК" />
-              <TextBlock Classes="hint"
-                         Text="Запуск — на экране «Запуск»: выберите карточку сборки и нажмите «Играть»." />
-              <TextBlock Classes="hint"
-                         Text="Удаление переносит сборку в корзину: её можно вернуть, а миры — из бэкапа." />
-            </StackPanel>
-          </Border>
+          <!-- Notes: two short lines, no card frame so the page does not read as a stack of boxes. -->
+          <StackPanel Spacing="6" Margin="4,0,4,0">
+            <TextBlock Classes="hint"
+                       Text="Запуск — на экране «Запуск»: выберите карточку сборки и нажмите «Играть»." />
+            <TextBlock Classes="hint"
+                       Text="Удаление переносит сборку в корзину: её можно вернуть, а миры — из бэкапа." />
+          </StackPanel>
         </StackPanel>
       </ScrollViewer>
 
       <!-- No build selected -->
-      <Border Grid.Column="2" Classes="emptyState" IsVisible="{Binding !HasSelection}"
-              VerticalAlignment="Top" Padding="28">
-        <StackPanel Spacing="10" HorizontalAlignment="Center">
-          <Border Width="46" Height="46" CornerRadius="23" Background="{DynamicResource AccentSubtleBrush}"
+      <Border Grid.Column="2" Classes="m3card" IsVisible="{Binding !HasSelection}"
+              VerticalAlignment="Top" Padding="32" Margin="0,0,10,0">
+        <StackPanel Spacing="12" HorizontalAlignment="Center" MaxWidth="560">
+          <Border Width="52" Height="52" CornerRadius="26" Background="{DynamicResource AccentSubtleBrush}"
                   HorizontalAlignment="Center">
             <Path Classes="icon accent" Data="{StaticResource IconSparkle}"
-                  Width="22" Height="22" HorizontalAlignment="Center" />
+                  Width="24" Height="24" HorizontalAlignment="Center" />
           </Border>
-          <TextBlock Classes="emptyTitle" Text="Выберите сборку" IsVisible="{Binding HasAnyBuilds}" />
-          <TextBlock Classes="emptyHint"
+          <TextBlock Classes="m3title" HorizontalAlignment="Center"
+                     Text="Выберите сборку" IsVisible="{Binding HasAnyBuilds}" />
+          <TextBlock Classes="hint" TextAlignment="Center"
                      Text="Список установленных сборок слева: выберите строку, чтобы увидеть детали и действия."
                      IsVisible="{Binding HasAnyBuilds}" />
-          <TextBlock Classes="emptyTitle" Text="Модпаков пока нет" IsVisible="{Binding !HasAnyBuilds}" />
-          <TextBlock Classes="emptyHint"
+          <TextBlock Classes="m3title" Text="Сборок пока нет" IsVisible="{Binding !HasAnyBuilds}"
+                     HorizontalAlignment="Center" />
+          <TextBlock Classes="hint" TextAlignment="Center"
                      Text="Откройте каталог модпаков, нажмите «Установить» или перетащите .mrpack в окно."
                      IsVisible="{Binding !HasAnyBuilds}" />
           <WrapPanel HorizontalAlignment="Center" IsVisible="{Binding !HasAnyBuilds}">
-            <Button Classes="accent" Content="Создать сборку" Margin="0,0,8,6"
+            <Button Classes="accent m3pill" Content="Создать сборку" Margin="0,0,8,6"
                     Command="{Binding CreateBuildCommand}" />
-            <Button Classes="ghost" Content="Импортировать .mrpack" Margin="0,0,8,6"
+            <Button Classes="outlined m3pill" Content="Импортировать .mrpack" Margin="0,0,8,6"
                     Command="{Binding ImportCommand}" />
-            <Button Classes="ghost" Content="Подключить папку" Margin="0,0,8,6"
+            <Button Classes="m3text m3pill" Content="Подключить папку" Margin="0,0,8,6"
                     Command="{Binding AttachFolderCommand}" />
-            <Button Classes="ghost" Content="Каталог модпаков" Margin="0,0,8,6"
+            <Button Classes="m3text m3pill" Content="Каталог модпаков" Margin="0,0,8,6"
                     Command="{Binding SelectTabCommand}" CommandParameter="catalog" />
           </WrapPanel>
         </StackPanel>
@@ -222,12 +253,13 @@
     </Grid>
 
     <!-- ============ Каталог модпаков ============ -->
-    <Grid Grid.Row="2" RowDefinitions="Auto,Auto,*" RowSpacing="8"
+    <Grid Grid.Row="2" RowDefinitions="Auto,Auto,*" RowSpacing="12"
           IsVisible="{Binding IsCatalogTab}" ClipToBounds="True">
-      <Border Grid.Row="0" Classes="card" Padding="10">
-        <Grid ColumnDefinitions="*,160,Auto" ColumnSpacing="8">
-          <Border Grid.Column="0" Classes="searchBox">
-            <Grid ColumnDefinitions="Auto,*" ColumnSpacing="8" Margin="10,0">
+
+      <Border Grid.Row="0" Classes="m3card" Padding="12">
+        <Grid ColumnDefinitions="*,170,Auto" ColumnSpacing="10">
+          <Border Grid.Column="0" Classes="m3panel" Padding="0">
+            <Grid ColumnDefinitions="Auto,*" ColumnSpacing="10" Margin="12,0">
               <Path Grid.Column="0" Classes="icon" Data="{StaticResource IconSearch}" />
               <TextBox Grid.Column="1" Classes="search"
                        Text="{Binding CatalogQuery}"
@@ -240,7 +272,7 @@
                     SelectedItem="{Binding CatalogSort}"
                     HorizontalAlignment="Stretch"
                     AutomationProperties.Name="Сортировка модпаков" />
-          <Button Grid.Column="2" Classes="accent" Content="Найти"
+          <Button Grid.Column="2" Classes="accent m3pill" Content="Найти"
                   Command="{Binding SearchCatalogCommand}"
                   AutomationProperties.Name="Найти модпаки" />
         </Grid>
@@ -264,11 +296,11 @@
             </ItemsControl.ItemsPanel>
             <ItemsControl.ItemTemplate>
               <DataTemplate x:DataType="vm:ModpackCardViewModel">
-                <Border Classes="card" Width="280" MinHeight="170" Margin="0,0,8,8" Padding="10">
-                  <Grid RowDefinitions="Auto,Auto,*,Auto" RowSpacing="7">
-                    <Grid Grid.Row="0" ColumnDefinitions="Auto,*" ColumnSpacing="9">
-                      <Border Grid.Column="0" Width="40" Height="40" CornerRadius="10"
-                              Background="{DynamicResource SurfaceAltBrush}" ClipToBounds="True">
+                <Border Classes="m3card" Width="300" MinHeight="180" Margin="0,0,12,12" Padding="16">
+                  <Grid RowDefinitions="Auto,Auto,*,Auto" RowSpacing="10">
+                    <Grid Grid.Row="0" ColumnDefinitions="Auto,*" ColumnSpacing="12">
+                      <Border Grid.Column="0" Classes="iconBox"
+                              Background="{DynamicResource AccentSubtleBrush}">
                         <Panel>
                           <Path Classes="icon" Data="{StaticResource IconPackage}"
                                 Width="18" Height="18" HorizontalAlignment="Center"
@@ -277,22 +309,22 @@
                                  RenderOptions.BitmapInterpolationMode="HighQuality" />
                         </Panel>
                       </Border>
-                      <StackPanel Grid.Column="1" Spacing="1" VerticalAlignment="Center" ClipToBounds="True">
-                        <TextBlock Text="{Binding Title}" FontWeight="SemiBold" FontSize="12"
+                      <StackPanel Grid.Column="1" Spacing="2" VerticalAlignment="Center" ClipToBounds="True">
+                        <TextBlock Text="{Binding Title}" FontWeight="SemiBold" FontSize="14"
                                    TextTrimming="CharacterEllipsis" MaxLines="2" />
-                        <TextBlock Text="{Binding Downloads}" Classes="hint" />
+                        <TextBlock Text="{Binding Downloads}" Classes="hint" FontSize="10.5" />
                       </StackPanel>
                     </Grid>
 
                     <TextBlock Grid.Row="1" Text="{Binding Description}" Classes="hint"
-                               TextTrimming="CharacterEllipsis" MaxLines="3" MinHeight="48" />
+                               TextTrimming="CharacterEllipsis" MaxLines="3" MinHeight="50" />
 
-                    <StackPanel Grid.Row="3" Orientation="Horizontal" Spacing="6">
+                    <StackPanel Grid.Row="3" Orientation="Horizontal" Spacing="8">
                       <Button Classes="accent compact" Content="Установить"
                               Command="{Binding $parent[UserControl].((vm:ModpacksViewModel)DataContext).InstallCatalogPackCommand}"
                               CommandParameter="{Binding}"
                               AutomationProperties.Name="Установить модпак" />
-                      <Button Classes="ghost compact" Content="На Modrinth"
+                      <Button Classes="m3text compact" Content="На Modrinth"
                               Command="{Binding $parent[UserControl].((vm:ModpacksViewModel)DataContext).OpenCatalogProjectCommand}"
                               CommandParameter="{Binding}"
                               AutomationProperties.Name="Открыть страницу модпака на Modrinth" />
@@ -303,46 +335,51 @@
             </ItemsControl.ItemTemplate>
           </ItemsControl>
 
-          <Button Content="Загрузить ещё" HorizontalAlignment="Center" Margin="0,2,0,8"
+          <Button Classes="outlined m3pill" Content="Загрузить ещё" HorizontalAlignment="Center" Margin="0,4,0,10"
                   Command="{Binding LoadMoreCatalogCommand}"
                   IsVisible="{Binding CatalogHasMore}"
                   AutomationProperties.Name="Загрузить ещё модпаки" />
         </StackPanel>
       </ScrollViewer>
 
-      <Border Grid.Row="2" Classes="emptyState"
+      <Border Grid.Row="2" Classes="m3card"
               IsVisible="{Binding !CatalogHasResults}"
-              VerticalAlignment="Top" Padding="28">
-        <StackPanel Spacing="10" HorizontalAlignment="Center">
-          <Border Width="46" Height="46" CornerRadius="23" Background="{DynamicResource AccentSubtleBrush}"
+              VerticalAlignment="Top" Padding="32" Margin="0,0,10,0">
+        <StackPanel Spacing="12" HorizontalAlignment="Center" MaxWidth="520">
+          <Border Width="52" Height="52" CornerRadius="26" Background="{DynamicResource AccentSubtleBrush}"
                   HorizontalAlignment="Center">
             <Path Classes="icon accent" Data="{StaticResource IconPackage}"
-                  Width="22" Height="22" HorizontalAlignment="Center" />
+                  Width="24" Height="24" HorizontalAlignment="Center" />
           </Border>
-          <TextBlock Classes="emptyTitle" Text="Модпаки не найдены" />
-          <TextBlock Classes="emptyHint"
+          <TextBlock Classes="m3title" Text="Модпаки не найдены" HorizontalAlignment="Center" />
+          <TextBlock Classes="hint" TextAlignment="Center"
                      Text="Введите название сборки или нажмите «Найти», чтобы увидеть популярные модпаки Modrinth." />
-          <Button Classes="accent compact" Content="Повторить поиск"
+          <Button Classes="accent m3pill" Content="Повторить поиск"
                   Command="{Binding SearchCatalogCommand}" HorizontalAlignment="Center" />
         </StackPanel>
       </Border>
     </Grid>
 
     <!-- ============ Корзина ============ -->
-    <Grid Grid.Row="2" RowDefinitions="Auto,Auto,*" RowSpacing="8"
+    <Grid Grid.Row="2" RowDefinitions="Auto,Auto,*" RowSpacing="12"
           IsVisible="{Binding IsTrashTab}" ClipToBounds="True">
-      <Grid Grid.Row="0" ColumnDefinitions="*,Auto,Auto" ColumnSpacing="7">
-        <TextBlock Grid.Column="0" Classes="hint" Text="{Binding TrashStatus}"
-                   VerticalAlignment="Center" TextTrimming="CharacterEllipsis" />
-        <Button Grid.Column="1" Classes="ghost compact" Content="Бэкапы миров"
-                Command="{Binding OpenBackupsFolderCommand}"
-                ToolTip.Tip="Папка с zip-архивами миров удалённых сборок"
-                AutomationProperties.Name="Открыть папку бэкапов миров" />
-        <Button Grid.Column="2" Classes="danger compact" Content="Очистить корзину"
-                Command="{Binding EmptyTrashCommand}"
-                IsEnabled="{Binding HasTrash}"
-                AutomationProperties.Name="Очистить корзину навсегда" />
-      </Grid>
+
+      <Border Grid.Row="0" Classes="m3card" Padding="16">
+        <Grid ColumnDefinitions="*,Auto,Auto" ColumnSpacing="8">
+          <StackPanel Grid.Column="0" Spacing="2" VerticalAlignment="Center">
+            <TextBlock Classes="label" Text="УДАЛЁННЫЕ СБОРКИ" />
+            <TextBlock Classes="hint" Text="{Binding TrashStatus}" TextTrimming="CharacterEllipsis" />
+          </StackPanel>
+          <Button Grid.Column="1" Classes="outlined m3pill" Content="Бэкапы миров"
+                  Command="{Binding OpenBackupsFolderCommand}"
+                  ToolTip.Tip="Папка с zip-архивами миров удалённых сборок"
+                  AutomationProperties.Name="Открыть папку бэкапов миров" />
+          <Button Grid.Column="2" Classes="danger m3pill" Content="Очистить корзину"
+                  Command="{Binding EmptyTrashCommand}"
+                  IsEnabled="{Binding HasTrash}"
+                  AutomationProperties.Name="Очистить корзину навсегда" />
+        </Grid>
+      </Border>
 
       <TextBlock Grid.Row="1" Classes="hint"
                  Text="Удалённые сборки лежат здесь, пока вы не очистите корзину. Бэкапы миров не удаляются."
@@ -353,21 +390,22 @@
                AutomationProperties.Name="Удалённые сборки">
         <ListBox.ItemTemplate>
           <DataTemplate x:DataType="vm:TrashItemViewModel">
-            <Border Classes="card" Padding="10">
-              <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="9">
-                <Border Grid.Column="0" Classes="iconTile" Width="34" Height="34">
+            <Border Classes="m3card" Padding="14" Margin="0,0,0,8" CornerRadius="20">
+              <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="12">
+                <Border Grid.Column="0" Classes="m3tile" Width="40" Height="40"
+                        Background="{DynamicResource SurfaceAltBrush}">
                   <TextBlock Text="{Binding Initials}" Classes="accent" FontWeight="Bold"
-                             FontSize="11" HorizontalAlignment="Center" VerticalAlignment="Center" />
+                             FontSize="12" HorizontalAlignment="Center" VerticalAlignment="Center" />
                 </Border>
-                <StackPanel Grid.Column="1" Spacing="2" VerticalAlignment="Center" ClipToBounds="True">
-                  <TextBlock Text="{Binding Name}" FontWeight="SemiBold" FontSize="12"
+                <StackPanel Grid.Column="1" Spacing="3" VerticalAlignment="Center" ClipToBounds="True">
+                  <TextBlock Text="{Binding Name}" FontWeight="SemiBold" FontSize="14"
                              TextTrimming="CharacterEllipsis" MaxLines="1" />
-                  <TextBlock Text="{Binding Summary}" Classes="hint"
+                  <TextBlock Text="{Binding Summary}" Classes="hint" FontSize="10.5"
                              TextTrimming="CharacterEllipsis" MaxLines="1" />
-                  <TextBlock Text="{Binding DeletedAt}" Classes="hint" FontSize="11" />
+                  <TextBlock Text="{Binding DeletedAt}" Classes="hint" FontSize="10.5" />
                 </StackPanel>
-                <StackPanel Grid.Column="2" Orientation="Horizontal" Spacing="6" VerticalAlignment="Center">
-                  <Button Classes="ghost compact" Content="Восстановить"
+                <StackPanel Grid.Column="2" Orientation="Horizontal" Spacing="8" VerticalAlignment="Center">
+                  <Button Classes="outlined compact" Content="Восстановить"
                           Command="{Binding $parent[UserControl].((vm:ModpacksViewModel)DataContext).RestoreTrashCommand}"
                           CommandParameter="{Binding}"
                           AutomationProperties.Name="Восстановить сборку из корзины" />
@@ -382,27 +420,27 @@
         </ListBox.ItemTemplate>
       </ListBox>
 
-      <Border Grid.Row="2" Classes="emptyState" IsVisible="{Binding !HasTrash}"
-              VerticalAlignment="Top" Padding="28">
-        <StackPanel Spacing="10" HorizontalAlignment="Center">
-          <Border Width="46" Height="46" CornerRadius="23" Background="{DynamicResource AccentSubtleBrush}"
+      <Border Grid.Row="2" Classes="m3card" IsVisible="{Binding !HasTrash}"
+              VerticalAlignment="Top" Padding="32" Margin="0,0,10,0">
+        <StackPanel Spacing="12" HorizontalAlignment="Center" MaxWidth="520">
+          <Border Width="52" Height="52" CornerRadius="26" Background="{DynamicResource AccentSubtleBrush}"
                   HorizontalAlignment="Center">
             <Path Classes="icon accent" Data="{StaticResource IconTrash}"
-                  Width="22" Height="22" HorizontalAlignment="Center" />
+                  Width="24" Height="24" HorizontalAlignment="Center" />
           </Border>
-          <TextBlock Classes="emptyTitle" Text="Корзина пуста" />
-          <TextBlock Classes="emptyHint"
+          <TextBlock Classes="m3title" Text="Корзина пуста" HorizontalAlignment="Center" />
+          <TextBlock Classes="hint" TextAlignment="Center"
                      Text="Удалённые сборки появятся здесь, и их можно будет вернуть одним нажатием." />
           <WrapPanel HorizontalAlignment="Center">
-            <Button Classes="ghost compact" Content="Бэкапы миров" Margin="0,0,8,0"
+            <Button Classes="outlined m3pill" Content="Бэкапы миров" Margin="0,0,8,0"
                     Command="{Binding OpenBackupsFolderCommand}" />
-            <Button Classes="ghost compact" Content="К сборкам"
+            <Button Classes="m3text m3pill" Content="К сборкам"
                     Command="{Binding SelectTabCommand}" CommandParameter="builds" />
           </WrapPanel>
         </StackPanel>
       </Border>
 
-      <ProgressBar Grid.Row="0" HorizontalAlignment="Right" Width="60" Height="4"
+      <ProgressBar Grid.Row="0" HorizontalAlignment="Right" Width="60" Height="4" Margin="0,0,12,0"
                    IsIndeterminate="True" VerticalAlignment="Center"
                    IsVisible="{Binding IsTrashBusy}" />
     </Grid>

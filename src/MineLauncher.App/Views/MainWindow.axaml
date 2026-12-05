@@ -13,217 +13,149 @@
         Background="{DynamicResource WindowBackgroundBrush}"
         WindowStartupLocation="CenterScreen">
 
-  <Grid x:Name="ShellRoot" ColumnDefinitions="232,*" ClipToBounds="True">
-    <!-- ============ Sidebar ============ -->
+  <Grid x:Name="ShellRoot" ColumnDefinitions="88,*" ClipToBounds="True">
+    <!-- ============ Navigation rail (Material 3) ============ -->
     <Border Grid.Column="0"
             Background="{DynamicResource SidebarBrush}"
             BorderBrush="{DynamicResource BorderBrush}" BorderThickness="0,0,1,0">
-      <Grid RowDefinitions="Auto,*,Auto">
-        <Border Grid.Row="0" Height="54" Padding="12,0"
-                BorderBrush="{DynamicResource BorderBrush}" BorderThickness="0,0,0,1">
-          <StackPanel Orientation="Horizontal" Spacing="9" VerticalAlignment="Center">
-            <Border Width="30" Height="30" CornerRadius="{DynamicResource RadiusSmall}" ClipToBounds="True"
-                    Background="{DynamicResource AccentSubtleBrush}"
-                    BorderBrush="{DynamicResource BadgeAccentBorderBrush}" BorderThickness="1">
-              <Image Width="30" Height="30" Stretch="UniformToFill"
-                     RenderOptions.BitmapInterpolationMode="None"
-                     Source="avares://MineLauncher/Resources/icon-grass.png" />
-            </Border>
-            <StackPanel VerticalAlignment="Center" Spacing="0">
-              <TextBlock Text="MineLauncher" FontSize="{DynamicResource FontSizeBody}" FontWeight="Bold" />
-              <TextBlock Classes="muted" Text="Minecraft · Modrinth" FontSize="{DynamicResource FontSizeXs}" />
-            </StackPanel>
-          </StackPanel>
+      <Grid RowDefinitions="Auto,*,Auto" Margin="{DynamicResource SidebarPadding}">
+
+        <!-- Launcher mark: the app icon, repainted in the accent (see AppIconFactory). -->
+        <Border Grid.Row="0" Width="44" Height="44" CornerRadius="14"
+                HorizontalAlignment="Center" Margin="0,6,0,0"
+                ClipToBounds="True" Background="{DynamicResource SurfaceAltBrush}">
+          <Image x:Name="RailMark" Width="44" Height="44" Stretch="UniformToFill"
+                 Source="avares://MineLauncher/Resources/icon-app.png" />
         </Border>
 
-        <!-- Navigation: glyph + label + shortcut; active row gets the accent bar. -->
-        <StackPanel Grid.Row="1" Spacing="3" Margin="10,10,10,0">
-          <Button Classes="nav" Classes.active="{Binding IsLaunchSectionActive}"
+        <!-- Destinations: icon over a small label, the active one is a tonal pill. -->
+        <StackPanel Grid.Row="1" Spacing="4" Margin="0,18,0,0">
+          <Button Classes="rail" Classes.active="{Binding IsLaunchSectionActive}"
                   Command="{Binding NavigateCommand}" CommandParameter="launch"
-                  AutomationProperties.Name="Раздел Запуск">
-            <Grid ColumnDefinitions="3,Auto,*,Auto" ColumnSpacing="9">
-              <Border Grid.Column="0" Classes="navBar" Width="3" Height="16" CornerRadius="2"
-                      Background="{DynamicResource NavAccentBarBrush}" VerticalAlignment="Center" />
-              <Path Grid.Column="1" Classes="icon" Data="{StaticResource IconPlay}" />
-              <TextBlock Grid.Column="2" Text="Запуск" VerticalAlignment="Center" />
-              <TextBlock Grid.Column="3" Classes="navShortcut" Text="1" />
-            </Grid>
+                  ToolTip.Tip="Запуск · Ctrl+1" AutomationProperties.Name="Раздел Запуск">
+            <StackPanel Spacing="4">
+              <Path Classes="icon" Data="{StaticResource IconPlay}" />
+              <TextBlock Text="Запуск" />
+            </StackPanel>
           </Button>
 
-          <Button Classes="nav" Classes.active="{Binding IsModpacksSectionActive}"
+          <Button Classes="rail" Classes.active="{Binding IsModpacksSectionActive}"
                   Command="{Binding NavigateCommand}" CommandParameter="modpacks"
-                  AutomationProperties.Name="Раздел Модпаки">
-            <Grid ColumnDefinitions="3,Auto,*,Auto" ColumnSpacing="9">
-              <Border Grid.Column="0" Classes="navBar" Width="3" Height="16" CornerRadius="2"
-                      Background="{DynamicResource NavAccentBarBrush}" VerticalAlignment="Center" />
-              <Path Grid.Column="1" Classes="icon" Data="{StaticResource IconLayers}" />
-              <TextBlock Grid.Column="2" Text="Модпаки" VerticalAlignment="Center" />
-              <TextBlock Grid.Column="3" Classes="navShortcut" Text="2" />
-            </Grid>
+                  ToolTip.Tip="Модпаки · Ctrl+2" AutomationProperties.Name="Раздел Модпаки">
+            <StackPanel Spacing="4">
+              <Path Classes="icon" Data="{StaticResource IconLayers}" />
+              <TextBlock Text="Модпаки" />
+            </StackPanel>
           </Button>
 
-          <Button Classes="nav" Classes.active="{Binding IsModsSectionActive}"
+          <Button Classes="rail" Classes.active="{Binding IsModsSectionActive}"
                   Command="{Binding NavigateCommand}" CommandParameter="mods"
-                  AutomationProperties.Name="Раздел Каталог">
-            <Grid ColumnDefinitions="3,Auto,*,Auto" ColumnSpacing="9">
-              <Border Grid.Column="0" Classes="navBar" Width="3" Height="16" CornerRadius="2"
-                      Background="{DynamicResource NavAccentBarBrush}" VerticalAlignment="Center" />
-              <Path Grid.Column="1" Classes="icon" Data="{StaticResource IconCompass}" />
-              <TextBlock Grid.Column="2" Text="Каталог" VerticalAlignment="Center" />
-              <TextBlock Grid.Column="3" Classes="navShortcut" Text="3" />
-            </Grid>
+                  ToolTip.Tip="Каталог · Ctrl+3" AutomationProperties.Name="Раздел Каталог">
+            <StackPanel Spacing="4">
+              <Path Classes="icon" Data="{StaticResource IconCompass}" />
+              <TextBlock Text="Каталог" />
+            </StackPanel>
           </Button>
 
-          <Button Classes="nav" Classes.active="{Binding IsLogsSectionActive}"
+          <Button Classes="rail" Classes.active="{Binding IsLogsSectionActive}"
                   Command="{Binding NavigateCommand}" CommandParameter="logs"
-                  AutomationProperties.Name="Раздел Логи">
-            <Grid ColumnDefinitions="3,Auto,*,Auto" ColumnSpacing="9">
-              <Border Grid.Column="0" Classes="navBar" Width="3" Height="16" CornerRadius="2"
-                      Background="{DynamicResource NavAccentBarBrush}" VerticalAlignment="Center" />
-              <Path Grid.Column="1" Classes="icon" Data="{StaticResource IconTerminal}" />
-              <TextBlock Grid.Column="2" Text="Логи" VerticalAlignment="Center" />
-              <TextBlock Grid.Column="3" Classes="navShortcut" Text="4" />
-            </Grid>
+                  ToolTip.Tip="Логи · Ctrl+4" AutomationProperties.Name="Раздел Логи">
+            <StackPanel Spacing="4">
+              <Path Classes="icon" Data="{StaticResource IconTerminal}" />
+              <TextBlock Text="Логи" />
+            </StackPanel>
           </Button>
 
-          <Button Classes="nav" Classes.active="{Binding IsSettingsSectionActive}"
+          <Button Classes="rail" Classes.active="{Binding IsSettingsSectionActive}"
                   Command="{Binding NavigateCommand}" CommandParameter="settings"
-                  AutomationProperties.Name="Раздел Настройки">
-            <Grid ColumnDefinitions="3,Auto,*,Auto" ColumnSpacing="9">
-              <Border Grid.Column="0" Classes="navBar" Width="3" Height="16" CornerRadius="2"
-                      Background="{DynamicResource NavAccentBarBrush}" VerticalAlignment="Center" />
-              <Path Grid.Column="1" Classes="icon" Data="{StaticResource IconSliders}" />
-              <TextBlock Grid.Column="2" Text="Настройки" VerticalAlignment="Center" />
-              <TextBlock Grid.Column="3" Classes="navShortcut" Text="5" />
-            </Grid>
+                  ToolTip.Tip="Настройки · Ctrl+5" AutomationProperties.Name="Раздел Настройки">
+            <StackPanel Spacing="4">
+              <Path Classes="icon" Data="{StaticResource IconSliders}" />
+              <TextBlock Text="Настройки" />
+            </StackPanel>
           </Button>
         </StackPanel>
 
-        <!-- Footer: update action, changelog, version. -->
-        <StackPanel Grid.Row="2" Margin="10,8,10,9" Spacing="4">
-          <Button Classes="ghost" Padding="0" MinHeight="0" BorderThickness="0"
-                  Command="{Binding UpdateActionCommand}"
-                  HorizontalContentAlignment="Stretch"
+        <!-- Bottom: updates, changelog and the signed-in account. -->
+        <StackPanel Grid.Row="2" Spacing="6" HorizontalAlignment="Center">
+          <Button Classes="railIcon" Command="{Binding UpdateActionCommand}"
                   ToolTip.Tip="{Binding UpdateStatusDisplay}"
                   AutomationProperties.Name="Проверить обновления">
-            <Border Classes="updateCard" Padding="8" HorizontalAlignment="Stretch">
-              <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="8">
-                <Border Grid.Column="0" Width="26" Height="26" CornerRadius="{DynamicResource RadiusSmall}"
-                        Background="{DynamicResource AccentSoftBrush}" VerticalAlignment="Center">
-                  <Path Classes="icon small accent" Data="{StaticResource IconDownload}"
-                        HorizontalAlignment="Center" VerticalAlignment="Center" />
-                </Border>
-                <StackPanel Grid.Column="1" Spacing="1" VerticalAlignment="Center" ClipToBounds="True">
-                  <TextBlock Text="Обновления" FontSize="{DynamicResource FontSizeSm}" FontWeight="SemiBold" />
-                  <TextBlock Classes="hint" Text="{Binding UpdateStatusDisplay}"
-                             TextTrimming="CharacterEllipsis" MaxLines="1" />
-                </StackPanel>
-                <Border Grid.Column="2" Classes="statusDot" VerticalAlignment="Center" />
-              </Grid>
+            <Panel>
+              <Path Classes="icon" Data="{StaticResource IconDownload}" />
+              <Border Classes="statusDot" HorizontalAlignment="Right" VerticalAlignment="Top"
+                      Margin="0,-2,-2,0" Width="6" Height="6" />
+            </Panel>
+          </Button>
+
+          <Button Classes="railIcon" Command="{Binding ShowChangelogCommand}"
+                  ToolTip.Tip="Что нового" AutomationProperties.Name="Что нового">
+            <Path Classes="icon" Data="{StaticResource IconSparkle}" />
+          </Button>
+
+          <Button Classes="railIcon" Command="{Binding OpenAccountsCommand}"
+                  ToolTip.Tip="Аккаунты и вход" AutomationProperties.Name="Открыть окно аккаунтов">
+            <Border Width="30" Height="30" CornerRadius="{DynamicResource RadiusPill}"
+                    ClipToBounds="True" Background="{DynamicResource SurfaceAltBrush}">
+              <Panel>
+                <Image Stretch="UniformToFill" RenderOptions.BitmapInterpolationMode="None"
+                       Source="avares://MineLauncher/Resources/icon-app.png"
+                       IsVisible="{Binding AccountAvatar, Converter={x:Static ObjectConverters.IsNull}}" />
+                <Image Stretch="UniformToFill" RenderOptions.BitmapInterpolationMode="None"
+                       Source="{Binding AccountAvatar}" />
+              </Panel>
             </Border>
           </Button>
 
-          <Button Classes="ghost" Command="{Binding ShowChangelogCommand}"
-                  HorizontalContentAlignment="Stretch"
-                  ToolTip.Tip="История изменений лаунчера"
-                  AutomationProperties.Name="Открыть историю изменений">
-            <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="8">
-              <Path Grid.Column="0" Classes="icon small muted" Data="{StaticResource IconSparkle}" />
-              <TextBlock Grid.Column="1" Text="Что нового" HorizontalAlignment="Left" VerticalAlignment="Center"
-                         FontSize="{DynamicResource FontSizeSm}" />
-              <TextBlock Grid.Column="2" Text="{Binding Version, StringFormat='v{0}'}"
-                         Classes="navShortcut" VerticalAlignment="Center" />
-            </Grid>
-          </Button>
 
-          <Grid ColumnDefinitions="*,Auto" Margin="9,5,9,0">
-            <TextBlock Grid.Column="0" Text="{Binding Version, StringFormat='v{0}'}"
-                       Classes="hint" FontFamily="Cascadia Mono, Consolas, monospace" />
-            <TextBlock Grid.Column="1" Text="Windows · x64" Classes="hint" />
-          </Grid>
         </StackPanel>
       </Grid>
     </Border>
 
     <!-- ============ Content column ============ -->
-    <Grid Grid.Column="1" RowDefinitions="54,*,30">
-      <!-- Top bar: active build, game state, skin controls and the account chip. -->
+    <Grid Grid.Column="1" RowDefinitions="64,*,28">
+      <!-- App bar: active build, game state, skin and account. -->
       <Border Grid.Row="0" Padding="{DynamicResource TopBarPadding}"
               Background="{DynamicResource TopBarBrush}"
               BorderBrush="{DynamicResource BorderBrush}" BorderThickness="0,0,0,1">
-        <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="12">
-          <StackPanel Grid.Column="0" Orientation="Horizontal" Spacing="9" VerticalAlignment="Center">
-            <Border Classes="topBarBuild">
-              <StackPanel Orientation="Horizontal" Spacing="6">
-                <Panel Width="14" Height="14">
-                  <Path Classes="icon small accent" Data="{StaticResource IconPackage}"
-                        IsVisible="{Binding !Modpacks.ActiveBuild.HasIcon, FallbackValue=True}" />
-                  <Image Source="{Binding Modpacks.ActiveBuild.Icon}" Stretch="UniformToFill"
-                         RenderOptions.BitmapInterpolationMode="HighQuality"
-                         IsVisible="{Binding Modpacks.ActiveBuild.HasIcon}" />
-                </Panel>
-                <TextBlock Text="{Binding Modpacks.ActiveBuild.Name, FallbackValue='Нет активной сборки'}"
-                           FontSize="{DynamicResource FontSizeSm}" FontWeight="SemiBold"
-                           MaxLines="1" TextTrimming="CharacterEllipsis" />
-              </StackPanel>
+        <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="16">
+          <TextBlock Grid.Column="0" Text="MineLauncher"
+                     FontSize="16" FontWeight="SemiBold" VerticalAlignment="Center" />
+
+          <!-- Catalog search: Enter opens the Каталог tab with this query. -->
+          <Border Grid.Column="1" Height="40" Width="240" Padding="14,0"
+                  HorizontalAlignment="Right" VerticalAlignment="Center"
+                  Background="{DynamicResource SurfaceAltBrush}"
+                  BorderThickness="0" CornerRadius="{DynamicResource RadiusPill}">
+            <Grid ColumnDefinitions="Auto,*" ColumnSpacing="8">
+              <Path Grid.Column="0" Classes="icon small" Data="{StaticResource IconSearch}" />
+              <TextBox Grid.Column="1" Classes="search" MinHeight="0"
+                       Watermark="Поиск по сборкам"
+                       Text="{Binding LauncherSearch}"
+                       KeyDown="OnLauncherSearchKeyDown"
+                       AutomationProperties.Name="Поиск по сборкам" />
+            </Grid>
+          </Border>
+
+          <Button Grid.Column="2" Classes="railIcon" Width="38" Height="38"
+                  Command="{Binding OpenAccountsCommand}"
+                  ToolTip.Tip="Аккаунты и вход"
+                  AutomationProperties.Name="Открыть окно аккаунтов">
+            <Border Width="34" Height="34" CornerRadius="{DynamicResource RadiusPill}"
+                    ClipToBounds="True" Background="{DynamicResource SurfaceAltBrush}">
+              <Panel>
+                <Image Stretch="UniformToFill" RenderOptions.BitmapInterpolationMode="None"
+                       Source="avares://MineLauncher/Resources/icon-app.png"
+                       IsVisible="{Binding AccountAvatar, Converter={x:Static ObjectConverters.IsNull}}" />
+                <Image Stretch="UniformToFill" RenderOptions.BitmapInterpolationMode="None"
+                       Source="{Binding AccountAvatar}" />
+              </Panel>
             </Border>
-            <Border Classes="statusDivider" />
-            <StackPanel Orientation="Horizontal" Spacing="5" VerticalAlignment="Center">
-              <Border Classes="statusDot" />
-              <TextBlock Text="Игра не запущена" Classes="hint" IsVisible="{Binding !IsGameRunning}" />
-              <TextBlock Text="Игра запущена" Classes="accent" FontSize="{DynamicResource FontSizeSm}"
-                         IsVisible="{Binding IsGameRunning}" />
-            </StackPanel>
-            <TextBlock Text="{Binding MaxRamMb, StringFormat='{}{0} МБ'}"
-                       Classes="hint" VerticalAlignment="Center" />
-          </StackPanel>
-
-          <StackPanel Grid.Column="2" Orientation="Horizontal" Spacing="7"
-                      VerticalAlignment="Center" HorizontalAlignment="Right">
-            <ComboBox Classes="compact" Width="94" VerticalAlignment="Center"
-                      ItemsSource="{Binding SkinVariants}"
-                      SelectedItem="{Binding SkinVariantLabel}"
-                      IsEnabled="{Binding CanChangeSkin}"
-                      ToolTip.Tip="Классический (4 px) или тонкий (3 px) вариант скина"
-                      AutomationProperties.Name="Вариант скина" />
-            <Button Classes="ghost compact"
-                    Command="{Binding ChangeSkinCommand}"
-                    ToolTip.Tip="{Binding SkinHint}"
-                    AutomationProperties.Name="Сменить скин активного аккаунта">
-              <StackPanel Orientation="Horizontal" Spacing="5">
-                <Path Classes="icon small muted" Data="{StaticResource IconUser}" />
-                <TextBlock Text="Скин" VerticalAlignment="Center" />
-              </StackPanel>
-            </Button>
-
-            <Button Classes="accountChip" Width="212" Command="{Binding OpenAccountsCommand}"
-                    ToolTip.Tip="Аккаунты и вход"
-                    AutomationProperties.Name="Открыть окно аккаунтов">
-              <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="8">
-                <Border Grid.Column="0" Classes="avatarBox">
-                  <Panel>
-                    <Image Stretch="UniformToFill" RenderOptions.BitmapInterpolationMode="None"
-                           Source="avares://MineLauncher/Resources/icon-grass.png"
-                           IsVisible="{Binding AccountAvatar, Converter={x:Static ObjectConverters.IsNull}}" />
-                    <Image Stretch="UniformToFill" RenderOptions.BitmapInterpolationMode="None"
-                           Source="{Binding AccountAvatar}" />
-                  </Panel>
-                </Border>
-                <StackPanel Grid.Column="1" Spacing="0" VerticalAlignment="Center" MinWidth="0">
-                  <TextBlock Text="{Binding SelectedAccount.Account.Username, FallbackValue='Нет аккаунта'}"
-                             FontSize="{DynamicResource FontSizeSm}" FontWeight="SemiBold"
-                             TextWrapping="NoWrap" TextTrimming="CharacterEllipsis" MaxLines="1" />
-                  <TextBlock Classes="hint" Text="{Binding SelectedAccount.AccountSubtitle, FallbackValue='Добавить аккаунт'}"
-                             TextWrapping="NoWrap" TextTrimming="CharacterEllipsis" MaxLines="1" />
-                </StackPanel>
-                <Path Grid.Column="2" Classes="icon small muted" Data="{StaticResource IconChevronRight}" />
-              </Grid>
-            </Button>
-          </StackPanel>
+          </Button>
         </Grid>
       </Border>
 
-      <!-- Screen content: clipped so a long list never paints over the sidebar or status bar. -->
+      <!-- Screen content: clipped so a long list never paints over the rail or status bar. -->
       <Border Grid.Row="1" Padding="{DynamicResource ContentPadding}" ClipToBounds="True">
         <ContentControl VerticalContentAlignment="Stretch"
                         HorizontalContentAlignment="Stretch"
@@ -253,13 +185,13 @@
       </Border>
 
       <!-- Status bar: one progress hub for whatever the launcher is doing. -->
-      <Border Grid.Row="2" Height="30"
+      <Border Grid.Row="2" Height="28"
               Background="{DynamicResource StatusBarBrush}"
               BorderBrush="{DynamicResource BorderBrush}" BorderThickness="0,1,0,0"
               Padding="{DynamicResource StatusBarPadding}">
         <Grid ColumnDefinitions="*,Auto" ColumnSpacing="12">
           <StackPanel Grid.Column="0" Orientation="Horizontal" Spacing="8" VerticalAlignment="Center">
-            <Border Classes="statusDot" IsVisible="{Binding !IsInstalling}" />
+            <Border Classes="statusDot" IsVisible="{Binding !IsInstalling}" Width="6" Height="6" />
             <TextBlock Classes="hint" Text="{Binding Status}"
                        VerticalAlignment="Center" TextTrimming="CharacterEllipsis" MaxLines="1"
                        IsVisible="{Binding !IsInstalling}" />

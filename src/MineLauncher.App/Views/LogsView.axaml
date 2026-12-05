@@ -6,87 +6,95 @@
              xmlns:core="using:MineLauncher.Core.Services"
              xmlns:conv="using:MineLauncher.App.Converters">
 
-  <Grid RowDefinitions="Auto,Auto,*" RowSpacing="10" ClipToBounds="True">
+  <Grid RowDefinitions="Auto,Auto,*" RowSpacing="16" ClipToBounds="True">
+
     <!-- Header -->
-    <StackPanel Grid.Row="0" Spacing="3">
-      <TextBlock Classes="pageTitle" Text="Логи" />
-      <TextBlock Classes="secondary" Text="Вывод игры и лаунчера в реальном времени." />
-    </StackPanel>
+    <Grid Grid.Row="0" ColumnDefinitions="*,Auto" ColumnSpacing="16">
+      <StackPanel Grid.Column="0" Spacing="4" VerticalAlignment="Center">
+        <TextBlock Classes="pageTitle" Text="Логи" />
+        <TextBlock Classes="hint" Text="Вывод игры и лаунчера в реальном времени." />
+      </StackPanel>
+      <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="8" VerticalAlignment="Center">
+        <Button Classes="outlined m3pill" Content="Очистить"
+                Command="{Binding ClearCommand}"
+                AutomationProperties.Name="Очистить логи" />
+        <Button Classes="outlined m3pill" Content="Открыть папку"
+                Command="{Binding OpenFolderCommand}"
+                AutomationProperties.Name="Открыть папку с логами" />
+        <Button Classes="accent m3pill" Content="Сохранить в файл"
+                Command="{Binding SaveCommand}"
+                AutomationProperties.Name="Сохранить логи в файл" />
+      </StackPanel>
+    </Grid>
 
-    <!-- Toolbar: filter and view controls, then status and file actions. -->
-    <Border Grid.Row="1" Classes="card" Padding="10">
-      <Grid RowDefinitions="Auto,Auto" RowSpacing="8">
-      <Grid Grid.Row="0" ColumnDefinitions="*,Auto,Auto,Auto" ColumnSpacing="10">
-        <Border Grid.Column="0" Classes="searchBox" MinHeight="34">
-          <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="6" Margin="10,0">
-            <Path Grid.Column="0" Classes="icon small" Data="{StaticResource IconSearch}" />
-            <TextBox Grid.Column="1" x:Name="FilterBox"
-                     Classes="search"
-                     Watermark="Фильтр по тексту или источнику"
-                     TextChanged="OnFilterTextChanged"
-                     AutomationProperties.Name="Фильтр логов" />
-            <Button Grid.Column="2" x:Name="ClearFilterButton"
-                    Classes="icon" IsVisible="False"
-                    Click="OnClearFilterClick"
-                    ToolTip.Tip="Очистить фильтр"
-                    AutomationProperties.Name="Очистить фильтр логов">
-              <Path Classes="icon small" Data="{StaticResource IconClose}" />
-            </Button>
-          </Grid>
-        </Border>
+    <!-- Toolbar: filter first, then the reading options. -->
+    <Border Grid.Row="1" Classes="m3card" Padding="12">
+      <Grid RowDefinitions="Auto,Auto" RowSpacing="10">
+        <Grid Grid.Row="0" ColumnDefinitions="*,Auto,Auto,Auto" ColumnSpacing="10">
+          <Border Grid.Column="0" Classes="m3panel" Padding="0" MinHeight="38">
+            <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="8" Margin="12,0">
+              <Path Grid.Column="0" Classes="icon small" Data="{StaticResource IconSearch}" />
+              <TextBox Grid.Column="1" x:Name="FilterBox"
+                       Classes="search"
+                       Watermark="Фильтр по тексту или источнику"
+                       TextChanged="OnFilterTextChanged"
+                       AutomationProperties.Name="Фильтр логов" />
+              <Button Grid.Column="2" x:Name="ClearFilterButton"
+                      Classes="icon" IsVisible="False"
+                      Click="OnClearFilterClick"
+                      ToolTip.Tip="Очистить фильтр"
+                      AutomationProperties.Name="Очистить фильтр логов">
+                <Path Classes="icon small" Data="{StaticResource IconClose}" />
+              </Button>
+            </Grid>
+          </Border>
 
-        <CheckBox Grid.Column="1" Content="Следовать" IsChecked="{Binding Follow}"
-                  VerticalAlignment="Center"
-                  AutomationProperties.Name="Автоматически прокручивать к новым строкам" />
-        <Button Grid.Column="2" Classes="ghost compact" Content="В конец"
-                Click="OnScrollToEndClick"
-                ToolTip.Tip="Прокрутить консоль к последней строке"
-                AutomationProperties.Name="Прокрутить логи в конец" />
-        <ToggleButton Grid.Column="3" x:Name="WrapToggle" Content="Перенос"
-                      Checked="OnWrapToggled" Unchecked="OnWrapToggled"
-                      ToolTip.Tip="Переносить длинные строки по словам"
-                      AutomationProperties.Name="Перенос строк в логах" />
-      </Grid>
+          <CheckBox Grid.Column="1" Content="Следовать" IsChecked="{Binding Follow}"
+                    VerticalAlignment="Center"
+                    AutomationProperties.Name="Автоматически прокручивать к новым строкам" />
+          <Button Grid.Column="2" Classes="m3chip" Content="В конец"
+                  Click="OnScrollToEndClick"
+                  ToolTip.Tip="Прокрутить консоль к последней строке"
+                  AutomationProperties.Name="Прокрутить логи в конец" />
+          <ToggleButton Grid.Column="3" x:Name="WrapToggle" Classes="m3chip" Content="Перенос"
+                        Checked="OnWrapToggled" Unchecked="OnWrapToggled"
+                        ToolTip.Tip="Переносить длинные строки по словам"
+                        AutomationProperties.Name="Перенос строк в логах" />
+        </Grid>
 
-      <Grid Grid.Row="1" ColumnDefinitions="*,Auto" ColumnSpacing="8">
-        <TextBlock Grid.Column="0" Classes="caption" Text="{Binding Status}"
+        <TextBlock Grid.Row="1" Classes="hint" Text="{Binding Status}"
                    VerticalAlignment="Center" TextTrimming="CharacterEllipsis" MaxLines="1" />
-        <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="6">
-          <Button Classes="ghost compact" Content="Очистить"
-                  Command="{Binding ClearCommand}"
-                  AutomationProperties.Name="Очистить логи" />
-          <Button Classes="ghost compact" Content="Сохранить в файл"
-                  Command="{Binding SaveCommand}"
-                  AutomationProperties.Name="Сохранить логи в файл" />
-          <Button Classes="ghost compact" Content="Открыть папку"
-                  Command="{Binding OpenFolderCommand}"
-                  AutomationProperties.Name="Открыть папку с логами" />
-        </StackPanel>
-      </Grid>
       </Grid>
     </Border>
 
-    <!-- Console -->
+    <!-- Console: the one place in the app that is allowed to look like a terminal. -->
     <Border Grid.Row="2"
             Background="{DynamicResource ConsoleBackgroundBrush}"
-            BorderBrush="{DynamicResource BorderBrush}" BorderThickness="1"
-            CornerRadius="{DynamicResource RadiusLarge}"
+            BorderBrush="{DynamicResource BorderSubtleBrush}" BorderThickness="1"
+            CornerRadius="{DynamicResource RadiusXLarge}"
             ClipToBounds="True">
       <Grid RowDefinitions="Auto,*">
-        <Border Grid.Row="0" Padding="10,7"
-                Background="{DynamicResource SurfaceBrush}"
-                BorderBrush="{DynamicResource BorderBrush}" BorderThickness="0,0,0,1">
+        <Border Grid.Row="0" Padding="16,10"
+                Background="{DynamicResource SurfaceSunkenBrush}"
+                BorderBrush="{DynamicResource BorderSubtleBrush}" BorderThickness="0,0,0,1">
           <Grid ColumnDefinitions="*,Auto">
-            <StackPanel Grid.Column="0" Orientation="Horizontal" Spacing="8" VerticalAlignment="Center">
+            <StackPanel Grid.Column="0" Orientation="Horizontal" Spacing="9" VerticalAlignment="Center">
               <Border Classes="statusGlyph" Classes.ok="{Binding Follow}">
                 <TextBlock Text="●" FontSize="7" />
               </Border>
-              <TextBlock Classes="section" Text="КОНСОЛЬ" VerticalAlignment="Center" />
+              <TextBlock Classes="label" Text="КОНСОЛЬ" VerticalAlignment="Center" />
             </StackPanel>
-            <TextBlock Grid.Column="1" Classes="mono" FontSize="10"
-                       Text="stdout · stderr · launcher"
-                       Foreground="{DynamicResource TextTertiaryBrush}"
-                       VerticalAlignment="Center" />
+            <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="6" VerticalAlignment="Center">
+              <Border Classes="m3chip" Padding="8,3">
+                <TextBlock Text="stdout" FontSize="10" />
+              </Border>
+              <Border Classes="m3chip" Padding="8,3">
+                <TextBlock Text="stderr" FontSize="10" />
+              </Border>
+              <Border Classes="m3chip" Padding="8,3">
+                <TextBlock Text="launcher" FontSize="10" />
+              </Border>
+            </StackPanel>
           </Grid>
         </Border>
 
@@ -116,16 +124,20 @@
           </ListBox>
 
           <!-- Cold log or no filter matches: a calm hint instead of an empty black box. -->
-          <StackPanel x:Name="EmptyLog" Spacing="8"
+          <StackPanel x:Name="EmptyLog" Spacing="10"
                       HorizontalAlignment="Center" VerticalAlignment="Center"
                       IsVisible="False">
-            <Path Classes="icon accent" Data="{StaticResource IconTerminal}"
-                  Width="24" Height="24" HorizontalAlignment="Center" />
-            <TextBlock x:Name="EmptyLogTitle" Classes="emptyTitle" Text="Логов пока нет" />
-            <TextBlock x:Name="EmptyLogHint" Classes="emptyHint"
+            <Border Width="52" Height="52" CornerRadius="26" Background="{DynamicResource AccentSubtleBrush}"
+                    HorizontalAlignment="Center">
+              <Path Classes="icon accent" Data="{StaticResource IconTerminal}"
+                    Width="24" Height="24" HorizontalAlignment="Center" />
+            </Border>
+            <TextBlock x:Name="EmptyLogTitle" Classes="m3title" Text="Логов пока нет"
+                       HorizontalAlignment="Center" />
+            <TextBlock x:Name="EmptyLogHint" Classes="hint" TextAlignment="Center"
                        Text="Запустите игру — вывод появится здесь." />
-            <Button Classes="ghost compact" Content="Открыть папку логов"
-                    Command="{Binding OpenFolderCommand}" />
+            <Button Classes="outlined m3pill" Content="Открыть папку логов"
+                    Command="{Binding OpenFolderCommand}" HorizontalAlignment="Center" />
           </StackPanel>
         </Grid>
       </Grid>

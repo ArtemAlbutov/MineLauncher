@@ -3,6 +3,7 @@ using System.Text.Json.Nodes;
 using System.Text.Json.Serialization;
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Logging.Abstractions;
+using MineLauncher.Core.Appearance;
 using MineLauncher.Core.Services;
 
 namespace MineLauncher.Core.Settings;
@@ -49,7 +50,12 @@ public sealed class SettingsStore
         "extraJvmArgs",
         "screenWidth",
         "screenHeight",
-        "lastSeenVersion"
+        "lastSeenVersion",
+        "theme",
+        "accentColor",
+        "playtimeSeconds",
+        "sessionsPlayed",
+        "lastPlayedAt"
     };
 
     /// <summary>
@@ -190,6 +196,9 @@ public sealed class SettingsStore
     {
         var own = JsonSerializer.SerializeToNode(settings, JsonOptions) as JsonObject ?? new JsonObject();
 
+        // Theme is stored as a word, not as an enum number: launcher.json is meant to be readable and editable.
+        own["theme"] = JsonValue.Create(settings.Theme.ToString().ToLowerInvariant());
+
         foreach (var key in OwnedKeys)
         {
             if (own.TryGetPropertyValue(key, out var value) && value is not null)
@@ -248,6 +257,20 @@ public sealed class SettingsStore
 
         public string? LastSeenVersion { get; set; }
 
+        /// <summary>
+        /// Read as a raw element: launcher.json is hand-edited, so both <c>"dark"</c> and <c>0</c> are accepted
+        /// and a wrong shape must not fail the whole file.
+        /// </summary>
+        public JsonElement? Theme { get; set; }
+
+        public JsonElement? AccentColor { get; set; }
+
+        public long? PlaytimeSeconds { get; set; }
+
+        public int? SessionsPlayed { get; set; }
+
+        public DateTimeOffset? LastPlayedAt { get; set; }
+
         public LauncherSettings ToSettings()
         {
             var defaults = new LauncherSettings();
@@ -261,8 +284,32 @@ public sealed class SettingsStore
                 ExtraJvmArgs = ExtraJvmArgs ?? LauncherSettings.DefaultExtraJvmArgs,
                 ScreenWidth = ScreenWidth ?? defaults.ScreenWidth,
                 ScreenHeight = ScreenHeight ?? defaults.ScreenHeight,
-                LastSeenVersion = LastSeenVersion
+                LastSeenVersion = LastSeenVersion,
+                Theme = ReadTheme(Theme),
+                AccentColor = ReadText(AccentColor) ?? defaults.AccentColor,
+                PlaytimeSeconds = Math.Max(0, PlaytimeSeconds ?? 0),
+                SessionsPlayed = Math.Max(0, SessionsPlayed ?? 0),
+                LastPlayedAt = LastPlayedAt
             };
+        }
+
+        private static string? ReadText(JsonElement? element)
+            => element is { ValueKind: JsonValueKind.String } value ? value.GetString() : null;
+
+        private static LauncherTheme ReadTheme(JsonElement? element)
+        {
+            if (element is not { } value)
+                return LauncherTheme.Dark;
+
+            if (value.ValueKind == JsonValueKind.String &&
+                Enum.TryParse<LauncherTheme>(value.GetString(), ignoreCase: true, out var theme))
+                return theme;
+
+            if (value.ValueKind == JsonValueKind.Number &&
+                value.TryGetInt32(out var number) && number == (int)LauncherTheme.Light)
+                return LauncherTheme.Light;
+
+            return LauncherTheme.Dark;
         }
     }
 }

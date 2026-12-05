@@ -1,0 +1,27 @@
+plugins = []
+headers = []
+redirects = []
+
+[functions]
+
+[functions."*"]
+
+[build]
+# The feed is a folder of static files served as is. The deploy script uploads it through the Netlify
+# file API; this section only matters for a Git-based deploy and must never point at a local machine.
+publish = "feed"
+command = ""
+
+[build.environment]
+
+[build.processing]
+
+[build.processing.css]
+
+[build.processing.html]
+
+[build.processing.images]
+
+[build.processing.js]
+
+[build.services]

@@ -1,6 +1,7 @@
 namespace MineLauncher.Core.Settings;
 
 using System.Text.RegularExpressions;
+using MineLauncher.Core.Appearance;
 
 
 /// <summary>
@@ -58,12 +59,35 @@ public sealed record LauncherSettings
 
     public int ScreenHeight { get; init; } = 720;
 
+    /// <summary>Dark or light colour scheme of the launcher window.</summary>
+    public LauncherTheme Theme { get; init; } = LauncherTheme.Dark;
+
+    /// <summary>
+    /// Accent colour of the whole UI as <c>#RRGGBB</c>. Every accent token (hover, tinted cards, focus ring)
+    /// is derived from it at runtime; an unreadable value falls back to the launcher green.
+    /// </summary>
+    public string AccentColor { get; init; } = ThemePalette.DefaultAccentHex;
+
+    /// <summary>Total time spent in game, accumulated on every finished session.</summary>
+    public long PlaytimeSeconds { get; init; }
+
+    /// <summary>How many times the game was launched; "never played" is zero.</summary>
+    public int SessionsPlayed { get; init; }
+
+    /// <summary>Local start of the last session, shown on the launch screen.</summary>
+    public DateTimeOffset? LastPlayedAt { get; init; }
+
     public LauncherSettings Normalize()
     {
         var ram = DefaultMaxRamMb is >= 512 and <= 32768 ? DefaultMaxRamMb : 4096;
         var width = ScreenWidth is >= 320 and <= 7680 ? ScreenWidth : 1280;
         var height = ScreenHeight is >= 240 and <= 4320 ? ScreenHeight : 720;
         var ua = string.IsNullOrWhiteSpace(ModrinthUserAgent) ? DefaultModrinthUserAgent : ModrinthUserAgent.Trim();
+
+        // A hand-edited or half-typed accent must never leave the UI without a colour.
+        var accent = RgbColor.TryParse(AccentColor, out var parsedAccent)
+            ? parsedAccent.ToHex()
+            : ThemePalette.DefaultAccentHex;
 
         // Старый встроенный UA следует за версией сборки; у пользовательского значения формат другой.
         if (BuiltInUserAgent.IsMatch(ua))
@@ -75,10 +99,13 @@ public sealed record LauncherSettings
 
         return this with
         {
+            PlaytimeSeconds = Math.Max(0, PlaytimeSeconds),
+            SessionsPlayed = Math.Max(0, SessionsPlayed),
             ScreenWidth = width,
             ScreenHeight = height,
             DefaultMaxRamMb = ram,
             ModrinthUserAgent = ua,
+            AccentColor = accent,
             JavaPath = string.IsNullOrWhiteSpace(JavaPath) ? null : JavaPath.Trim(),
             McPath = string.IsNullOrWhiteSpace(McPath) ? null : McPath.Trim(),
             LastSeenVersion = string.IsNullOrWhiteSpace(LastSeenVersion) ? null : LastSeenVersion.Trim(),

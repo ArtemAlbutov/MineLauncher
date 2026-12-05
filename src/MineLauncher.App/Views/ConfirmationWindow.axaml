@@ -17,15 +17,15 @@
               HorizontalAlignment="Center" VerticalAlignment="Center" />
       </Border>
       <StackPanel Grid.Column="1" Spacing="5">
-        <TextBlock Classes="h2" Text="Подтверждение" />
-        <TextBlock x:Name="MessageText" Classes="secondary" TextWrapping="Wrap" />
+        <TextBlock Classes="m3title" Text="Подтверждение" />
+        <TextBlock x:Name="MessageText" Classes="hint" TextWrapping="Wrap" />
       </StackPanel>
     </Grid>
 
-    <Border BorderBrush="{DynamicResource BorderBrush}" BorderThickness="0,1,0,0" Padding="0,10,0,0">
+    <Border BorderBrush="{DynamicResource BorderSubtleBrush}" BorderThickness="0,1,0,0" Padding="0,14,0,0">
       <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Spacing="8">
-        <Button Classes="ghost" Content="Отмена" Click="OnCancelClick" />
-        <Button Classes="accent" Content="Продолжить" IsDefault="True" Click="OnConfirmClick" />
+        <Button Classes="outlined m3pill" Content="Отмена" Click="OnCancelClick" />
+        <Button Classes="accent m3pill" Content="Продолжить" IsDefault="True" Click="OnConfirmClick" />
       </StackPanel>
     </Border>
   </StackPanel>

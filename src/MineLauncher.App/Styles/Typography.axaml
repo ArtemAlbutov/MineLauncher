@@ -15,20 +15,33 @@
     <Setter Property="FontFamily" Value="Segoe UI Variable Text, Segoe UI Variable, Segoe UI, Segoe UI Emoji, Segoe UI Symbol, Arial, sans-serif" />
     <Setter Property="FontSize" Value="{DynamicResource FontSizeBody}" />
     <Setter Property="TextWrapping" Value="Wrap" />
+
   </Style>
 
   <Style Selector="TextBlock.pageTitle">
     <Setter Property="FontSize" Value="{DynamicResource FontSizePage}" />
     <Setter Property="FontWeight" Value="Bold" />
     <Setter Property="LetterSpacing" Value="-0.7" />
-    <Setter Property="LineHeight" Value="30" />
+  </Style>
+
+  <!-- Launch screen greeting: the largest line of the page, but not a page title. -->
+  <Style Selector="TextBlock.welcomeTitle">
+    <Setter Property="FontSize" Value="30" />
+    <Setter Property="FontWeight" Value="Medium" />
+    <Setter Property="LetterSpacing" Value="-0.6" />
+  </Style>
+
+  <!-- Big number in the memory card. -->
+  <Style Selector="TextBlock.ramValue">
+    <Setter Property="FontSize" Value="28" />
+    <Setter Property="FontWeight" Value="Medium" />
+    <Setter Property="LetterSpacing" Value="-0.5" />
   </Style>
 
   <Style Selector="TextBlock.heroTitle">
     <Setter Property="FontSize" Value="{DynamicResource FontSizeHero}" />
     <Setter Property="FontWeight" Value="Bold" />
     <Setter Property="LetterSpacing" Value="-1.1" />
-    <Setter Property="LineHeight" Value="38" />
   </Style>
 
   <Style Selector="TextBlock.h1">

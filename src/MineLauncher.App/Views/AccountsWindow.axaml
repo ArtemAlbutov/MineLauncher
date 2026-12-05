@@ -31,14 +31,14 @@
       </Grid>
 
       <!-- Current account and the account switcher -->
-      <Border Grid.Row="1" Classes="currentAccount">
+      <Border Grid.Row="1" Classes="m3card">
         <StackPanel Spacing="8">
           <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="9">
             <Border Grid.Column="0" Classes="avatarBox" Width="34" Height="34"
                     CornerRadius="{DynamicResource RadiusMedium}">
               <Panel>
                 <Image Stretch="UniformToFill" RenderOptions.BitmapInterpolationMode="None"
-                       Source="avares://MineLauncher/Resources/icon-grass.png"
+                       Source="avares://MineLauncher/Resources/icon-app.png"
                        IsVisible="{Binding AccountAvatar, Converter={x:Static ObjectConverters.IsNull}}" />
                 <Image Stretch="UniformToFill" RenderOptions.BitmapInterpolationMode="None"
                        Source="{Binding AccountAvatar}" />
@@ -51,7 +51,7 @@
               <TextBlock Classes="hint" Text="{Binding SelectedAccount.AccountSubtitle, FallbackValue='Добавить аккаунт'}"
                          TextWrapping="NoWrap" TextTrimming="CharacterEllipsis" MaxLines="1" />
             </StackPanel>
-            <Button Grid.Column="2" Classes="danger compact" Content="Удалить"
+            <Button Grid.Column="2" Classes="danger m3pill" Content="Удалить"
                     Command="{Binding DeleteAccountCommand}"
                     IsEnabled="{Binding !IsBusy}"
                     AutomationProperties.Name="Удалить активный аккаунт" />
@@ -71,7 +71,7 @@
                       IsVisible="{Binding CanChangeSkin}"
                       ToolTip.Tip="Классический (4 px) или тонкий (3 px) вариант скина"
                       AutomationProperties.Name="Вариант скина" />
-            <Button Grid.Column="2" Classes="ghost compact" Content="Скин"
+            <Button Grid.Column="2" Classes="m3text compact" Content="Скин"
                     Command="{Binding ChangeSkinCommand}"
                     IsVisible="{Binding CanChangeSkin}"
                     ToolTip.Tip="{Binding SkinHint}"
@@ -86,7 +86,7 @@
       </Border>
 
       <!-- Ely.by: primary path -->
-      <Border Grid.Row="2" Classes="authCard primary">
+      <Border Grid.Row="2" Classes="m3card">
         <StackPanel Spacing="6">
           <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="8">
             <Border Grid.Column="0" Classes="providerIcon ely">
@@ -98,10 +98,10 @@
               <TextBlock Text="Ely.by" FontWeight="SemiBold" FontSize="12" />
               <TextBlock Classes="hint" Text="Основной вход для RU-сообщества" />
             </StackPanel>
-            <Border Grid.Column="2" Classes="badge accent" IsVisible="{Binding IsElyConfigured}">
+            <Border Grid.Column="2" Classes="m3chip" Background="{DynamicResource AccentSubtleBrush}" BorderBrush="{DynamicResource BadgeAccentBorderBrush}" BorderThickness="1" IsVisible="{Binding IsElyConfigured}">
               <TextBlock Text="Настроен" />
             </Border>
-            <Border Grid.Column="2" Classes="badge warning" IsVisible="{Binding !IsElyConfigured}">
+            <Border Grid.Column="2" Classes="m3chip" Background="{DynamicResource WarningSoftBrush}" IsVisible="{Binding !IsElyConfigured}">
               <TextBlock Text="Не настроен" />
             </Border>
           </Grid>
@@ -118,7 +118,7 @@
       </Border>
 
       <!-- Offline account -->
-      <Border Grid.Row="3" Classes="authCard">
+      <Border Grid.Row="3" Classes="m3card">
         <StackPanel Spacing="6">
           <Grid ColumnDefinitions="Auto,*" ColumnSpacing="8">
             <Border Grid.Column="0" Classes="providerIcon">
@@ -134,7 +134,7 @@
             <TextBox Grid.Column="0" Text="{Binding NewAccountUsername}"
                      Watermark="Ник" MaxLength="16"
                      AutomationProperties.Name="Ник офлайн-аккаунта" />
-            <Button Grid.Column="1" Classes="accent" Content="Создать"
+            <Button Grid.Column="1" Classes="accent m3pill" Content="Создать"
                     Command="{Binding AddOfflineAccountCommand}"
                     AutomationProperties.Name="Создать офлайн-аккаунт" />
           </Grid>
@@ -145,7 +145,7 @@
       </Border>
 
       <!-- Microsoft: secondary path -->
-      <Button Grid.Row="4" Classes="accountChip" Command="{Binding LoginMicrosoftCommand}"
+      <Button Grid.Row="4" Classes="m3card" Command="{Binding LoginMicrosoftCommand}"
               IsEnabled="{Binding !IsSigningIn}"
               HorizontalContentAlignment="Stretch"
               AutomationProperties.Name="Войти через Microsoft">
@@ -168,7 +168,7 @@
         <TextBlock Grid.Column="0" Classes="hint"
                    Text="Токены хранятся в DPAPI. Пароль не покидает браузер."
                    VerticalAlignment="Center" />
-        <Button Grid.Column="1" Classes="ghost" Content="Закрыть" Click="Close_Click" />
+        <Button Grid.Column="1" Classes="outlined m3pill" Content="Закрыть" Click="Close_Click" />
       </Grid>
     </Grid>
   </Border>

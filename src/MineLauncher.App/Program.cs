@@ -145,6 +145,7 @@ internal static class Program
                 });
 
                 services.AddSingleton<SettingsStore>();
+                services.AddSingleton<ThemeService>();
 
                 // A ~45 MB download is slower than the factory default 100 s timeout of a normal API call.
                 services.AddSingleton(sp =>

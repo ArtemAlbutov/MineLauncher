@@ -3,6 +3,7 @@ using Avalonia.Controls;
 using Avalonia.Controls.ApplicationLifetimes;
 using Avalonia.Input;
 using Avalonia.Media;
+using Avalonia.Media.Imaging;
 using Avalonia.Platform;
 using Avalonia.Platform.Storage;
 using Avalonia.Threading;
@@ -29,12 +30,52 @@ public partial class MainWindow : Window
             // A missing icon must not stop the launcher; the taskbar then shows the exe icon.
         }
 
-        Opened += (_, _) => WindowChrome.ApplyDarkTitleBar(this);
+        Opened += (_, _) =>
+        {
+            WindowChrome.Attach(this);
+            FitToScreen();
+        };
     }
 
-    public MainWindow(MainWindowViewModel viewModel) : this()
+    /// <summary>
+    /// Keeps the window inside the work area on scaled displays: at 150% a 1200×780 DIP window needs
+    /// 1800×1170 physical pixels and would hang off a 1080p screen, so the size and the minimums are clamped.
+    /// </summary>
+    private void FitToScreen()
+    {
+        var screen = Screens.ScreenFromWindow(this) ?? Screens.Primary;
+        if (screen is null)
+            return;
+
+        var scaling = screen.Scaling <= 0 ? 1 : screen.Scaling;
+        var availableWidth = screen.WorkingArea.Width / scaling;
+        var availableHeight = screen.WorkingArea.Height / scaling;
+
+        if (availableWidth <= 0 || availableHeight <= 0)
+            return;
+
+        MinWidth = Math.Min(MinWidth, availableWidth);
+        MinHeight = Math.Min(MinHeight, availableHeight);
+        Width = Math.Min(Width, availableWidth * 0.94);
+        Height = Math.Min(Height, availableHeight * 0.92);
+    }
+
+    private void ApplyMark(Bitmap? mark)
+    {
+        if (mark is null)
+            return;
+
+        RailMark.Source = mark;
+        Icon = new WindowIcon(mark);
+    }
+
+    public MainWindow(MainWindowViewModel viewModel, ThemeService theme) : this()
     {
         DataContext = viewModel;
+
+        // The mark follows the accent, in the rail, the title bar and on the taskbar.
+        ApplyMark(theme.Mark);
+        theme.Changed += (_, _) => ApplyMark(theme.Mark);
 
         viewModel.GameStarted += (_, _) => AfterGameStarted();
         viewModel.GameExited += (_, _) => AfterGameExited();
@@ -130,6 +171,16 @@ public partial class MainWindow : Window
     {
         if (DataContext is MainWindowViewModel viewModel)
             viewModel.CloseAccountsCommand.Execute(null);
+    }
+
+    /// <summary>The app bar search opens the catalog on Enter with whatever is typed.</summary>
+    private void OnLauncherSearchKeyDown(object? sender, KeyEventArgs e)
+    {
+        if (e.Key != Key.Enter || DataContext is not MainWindowViewModel viewModel)
+            return;
+
+        viewModel.SearchCatalog(viewModel.LauncherSearch);
+        e.Handled = true;
     }
 
     private void OnFileDragOver(object? sender, DragEventArgs e)

@@ -9,7 +9,11 @@ namespace MineLauncher.App.ViewModels;
 public partial class ModpackItemViewModel : ObservableObject
 {
     private static readonly HttpClient Images = ImageLoader.CreateClient();
+    private static readonly string ModpacksRoot = ModpackPaths.GetRootDirectory();
     private bool _loadingIcon;
+
+    /// <summary>A picture the user dropped on the build; it lives inside the build folder and wins over the manifest icon.</summary>
+    public const string CoverFileName = ".minelauncher-cover.png";
 
     public ModpackItemViewModel(ModpackManifest manifest)
     {
@@ -86,6 +90,27 @@ public partial class ModpackItemViewModel : ObservableObject
         _ = LoadIconAsync();
     }
 
+    /// <summary>The user's own picture for this build, when one was chosen.</summary>
+    public string? CoverPath
+    {
+        get
+        {
+            var folder = ModpackManifest.ResolveFolder(ModpacksRoot, Manifest.FolderName);
+            if (folder is null)
+                return null;
+
+            var path = Path.Combine(folder, CoverFileName);
+            return File.Exists(path) ? path : null;
+        }
+    }
+
+    /// <summary>Re-reads the picture after the user chose or removed one.</summary>
+    public void ReloadIcon()
+    {
+        Icon = null;
+        _ = LoadIconAsync();
+    }
+
     private async Task LoadIconAsync()
     {
         if (_loadingIcon)
@@ -94,7 +119,7 @@ public partial class ModpackItemViewModel : ObservableObject
         _loadingIcon = true;
         try
         {
-            var bitmap = await ImageLoader.GetOrLoadAsync(Manifest.IconUrl, Images).ConfigureAwait(true);
+            var bitmap = await LoadBitmapAsync().ConfigureAwait(true);
             if (bitmap is not null)
                 Icon = bitmap;
         }
@@ -102,5 +127,27 @@ public partial class ModpackItemViewModel : ObservableObject
         {
             _loadingIcon = false;
         }
+    }
+
+    /// <summary>
+    /// Own picture, then the Modrinth icon, then the loader artwork: an imported pack without an icon still
+    /// looks like a Forge or Fabric build instead of two letters.
+    /// </summary>
+    private async Task<Bitmap?> LoadBitmapAsync()
+    {
+        if (CoverPath is { } cover)
+        {
+            try
+            {
+                using var stream = File.OpenRead(cover);
+                return new Bitmap(stream);
+            }
+            catch (Exception)
+            {
+                // A broken picture must not hide the build: fall back to the loader art.
+            }
+        }
+
+        return await ImageLoader.GetOrLoadAsync(Manifest.IconUrl, Images).ConfigureAwait(true);
     }
 }

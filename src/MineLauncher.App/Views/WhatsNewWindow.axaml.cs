@@ -10,7 +10,7 @@ public partial class WhatsNewWindow : Window
     public WhatsNewWindow()
     {
         InitializeComponent();
-        Opened += (_, _) => WindowChrome.ApplyDarkTitleBar(this);
+        Opened += (_, _) => WindowChrome.Attach(this);
     }
 
     public WhatsNewWindow(WhatsNewViewModel viewModel) : this()

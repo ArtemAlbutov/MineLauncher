@@ -10,7 +10,7 @@ public partial class ImageViewerWindow : Window
     public ImageViewerWindow()
     {
         InitializeComponent();
-        Opened += (_, _) => WindowChrome.ApplyDarkTitleBar(this);
+        Opened += (_, _) => WindowChrome.Attach(this);
     }
 
     public ImageViewerWindow(GalleryImageViewModel image) : this()

@@ -6,14 +6,14 @@
              xmlns:converters="using:Avalonia.Data.Converters"
              Classes="settings">
 
-  <Grid RowDefinitions="Auto,*,Auto" RowSpacing="6" ClipToBounds="True">
+  <Grid RowDefinitions="Auto,*,Auto" RowSpacing="12" ClipToBounds="True">
     <!-- Header: save stays visible while the form scrolls. -->
     <Grid Grid.Row="0" ColumnDefinitions="*,Auto" ColumnSpacing="14">
       <StackPanel Grid.Column="0" Spacing="2">
         <TextBlock Classes="pageTitle" Text="Настройки" />
-        <TextBlock Classes="hint" Text="Применяются к следующему запуску игры после сохранения." />
+        <TextBlock Classes="hint" Text="Оформление применяется сразу, остальное — к следующему запуску игры." />
       </StackPanel>
-      <Button Grid.Column="1" Classes="accent" Content="Сохранить"
+      <Button Grid.Column="1" Classes="accent m3pill" Content="Сохранить"
               VerticalAlignment="Center"
               IsEnabled="{Binding !IsSaving}"
               Command="{Binding SaveCommand}"
@@ -22,226 +22,418 @@
 
     <ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Auto"
                   HorizontalScrollBarVisibility="Disabled" ClipToBounds="True">
-      <Grid ColumnDefinitions="5*,4*" ColumnSpacing="12" Margin="0,0,0,2">
-        <!-- Left: game, Java, memory -->
-        <StackPanel Grid.Column="0" Spacing="6">
-          <Border Classes="card" Padding="12">
-            <StackPanel Spacing="7">
-              <Grid ColumnDefinitions="*,Auto">
-                <TextBlock Grid.Column="0" Classes="section" Text="ИГРОВАЯ ПАПКА" />
-                <TextBlock Grid.Column="1" Classes="hint" Text="пусто = авто" />
-              </Grid>
-              <Grid ColumnDefinitions="*,Auto,Auto,Auto" ColumnSpacing="6">
-                <TextBox Grid.Column="0"
-                         Text="{Binding GameDirectory}"
-                         Watermark="Пусто — выбрать автоматически"
-                         AutomationProperties.Name="Папка игры" />
-                <Button Grid.Column="1" Classes="compact" Content="Выбрать…"
-                        Command="{Binding BrowseGameDirectoryCommand}"
-                        AutomationProperties.Name="Выбрать папку игры" />
-                <Button Grid.Column="2" Classes="ghost compact" Content="Авто"
-                        Command="{Binding ResetGameDirectoryCommand}"
-                        ToolTip.Tip="Выбирать папку автоматически"
-                        AutomationProperties.Name="Выбирать папку игры автоматически" />
-                <Button Grid.Column="3" Classes="ghost compact" Content=".minecraft"
-                        Command="{Binding UseVanillaGameDirectoryCommand}"
-                        ToolTip.Tip="Стандартная папка %APPDATA%\.minecraft"
-                        AutomationProperties.Name="Использовать папку .minecraft" />
-              </Grid>
-              <TextBlock Classes="hint" Text="{Binding GameDirectoryHint}" TextWrapping="Wrap" MaxLines="2" />
-            </StackPanel>
-          </Border>
+      <StackPanel Spacing="12" Margin="0,0,4,2">
 
-          <Border Classes="card" Padding="12">
-            <StackPanel Spacing="7">
-              <Grid ColumnDefinitions="*,Auto">
-                <TextBlock Grid.Column="0" Classes="section" Text="JAVA" />
-                <TextBlock Grid.Column="1" Classes="hint" Text="8 / 17 / 21" />
-              </Grid>
-              <Grid ColumnDefinitions="*,Auto,Auto" ColumnSpacing="6">
-                <TextBox Grid.Column="0"
-                         Text="{Binding JavaPath}"
-                         Watermark="Пусто — автоматический поиск Java"
-                         AutomationProperties.Name="Путь к java.exe" />
-                <Button Grid.Column="1" Classes="compact" Content="Выбрать…"
-                        Command="{Binding BrowseJavaCommand}"
-                        AutomationProperties.Name="Выбрать java.exe" />
-                <Button Grid.Column="2" Classes="ghost compact" Content="Авто"
-                        Command="{Binding ResetJavaPathCommand}"
-                        AutomationProperties.Name="Автоматический поиск Java" />
-              </Grid>
-              <CheckBox IsChecked="{Binding AutoDownloadJava}"
-                        Content="Скачивать Java автоматически"
-                        FontSize="{DynamicResource FontSizeSm}"
-                        AutomationProperties.Name="Автоматически скачивать Java" />
-              <TextBlock Classes="hint"
-                         Text="Adoptium JRE 8 / 17 / 21 — по версии Minecraft."
-                         TextWrapping="Wrap" MaxLines="1" />
-            </StackPanel>
-          </Border>
-
-          <Border Classes="card" Padding="12">
-            <StackPanel Spacing="7">
-              <Grid ColumnDefinitions="*,Auto">
-                <TextBlock Grid.Column="0" Classes="section" Text="ПАМЯТЬ И JVM" />
-                <TextBlock Grid.Column="1" Classes="hint" Text="свои аргументы" />
-              </Grid>
-
-              <Grid ColumnDefinitions="*,*" ColumnSpacing="8">
-                <StackPanel Grid.Column="0" Spacing="3">
-                  <TextBlock Classes="label" Text="Объём памяти по умолчанию, МБ" />
-                  <NumericUpDown Value="{Binding MaxRamMb}"
-                                 Minimum="1024" Maximum="32768" Increment="512" FormatString="0"
-                                 AutomationProperties.Name="Объём памяти по умолчанию" />
-                </StackPanel>
-                <StackPanel Grid.Column="1" Spacing="3">
-                  <TextBlock Classes="label" Text="Пресет JVM-аргументов" />
-                  <ComboBox ItemsSource="{Binding JvmPresets}"
-                            SelectedItem="{Binding SelectedJvmPreset}"
-                            HorizontalAlignment="Stretch"
-                            AutomationProperties.Name="Пресет JVM-аргументов" />
-                </StackPanel>
-              </Grid>
-
-              <StackPanel Spacing="3" IsVisible="{Binding IsCustomJvmPreset}">
-                <TextBlock Classes="label" Text="Свои JVM-аргументы, по одному на строку" />
-                <TextBox Text="{Binding JvmArgsText}"
-                         AcceptsReturn="True" Height="50"
-                         Classes="mono"
-                         Watermark="-XX:+UseG1GC"
-                         AutomationProperties.Name="Дополнительные JVM-аргументы" />
+        <!-- ============ Appearance ============ -->
+        <Border Classes="m3card">
+          <StackPanel Spacing="14">
+            <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="11">
+              <Border Grid.Column="0" Classes="m3tile">
+                <Path Classes="icon" Data="{StaticResource IconPalette}"
+                      HorizontalAlignment="Center" VerticalAlignment="Center" />
+              </Border>
+              <StackPanel Grid.Column="1" Spacing="1" VerticalAlignment="Center">
+                <TextBlock Classes="m3title" Text="Оформление" />
+                <TextBlock Classes="hint" TextWrapping="Wrap" MaxLines="2"
+                           Text="Тема окна и акцентный цвет: готовый оттенок или свой по палитре, HEX и RGB." />
               </StackPanel>
+              <Border Grid.Column="2" Classes="badge accent" VerticalAlignment="Center">
+                <TextBlock Text="СРАЗУ" />
+              </Border>
+            </Grid>
 
-              <Border Classes="panel" Padding="8">
-                <StackPanel Spacing="3">
-                  <TextBlock Classes="section" Text="ИТОГОВЫЕ АРГУМЕНТЫ" />
-                  <SelectableTextBlock Classes="mono" Text="{Binding JvmArgsText}"
-                                       IsVisible="{Binding JvmArgsText, Converter={x:Static converters:StringConverters.IsNotNullOrEmpty}}"
-                                       TextWrapping="Wrap" MaxLines="3" />
-                  <TextBlock Classes="hint"
-                             Text="Пользовательских аргументов нет — применяются аргументы по умолчанию."
-                             IsVisible="{Binding JvmArgsText, Converter={x:Static converters:StringConverters.IsNullOrEmpty}}"
-                             TextWrapping="Wrap" MaxLines="3" />
+            <!-- Theme -->
+            <Grid ColumnDefinitions="*,Auto" ColumnSpacing="12">
+              <StackPanel Grid.Column="0" Spacing="2" VerticalAlignment="Center">
+                <TextBlock Classes="label" Text="Тема" />
+                <TextBlock Classes="hint" TextWrapping="Wrap" MaxLines="2"
+                           Text="Светлая — белый фон с чёрным текстом, тёмная — как раньше." />
+              </StackPanel>
+              <Border Grid.Column="1" Classes="m3track" VerticalAlignment="Center">
+                <StackPanel Orientation="Horizontal" Spacing="4">
+                  <Button Classes="m3segment" Classes.active="{Binding IsDarkTheme}"
+                          Command="{Binding SelectThemeCommand}" CommandParameter="dark"
+                          AutomationProperties.Name="Тёмная тема">
+                    <StackPanel Orientation="Horizontal" Spacing="6">
+                      <Path Classes="icon small" Data="{StaticResource IconMoon}" />
+                      <TextBlock Text="Тёмная" VerticalAlignment="Center" />
+                    </StackPanel>
+                  </Button>
+                  <Button Classes="m3segment" Classes.active="{Binding IsLightTheme}"
+                          Command="{Binding SelectThemeCommand}" CommandParameter="light"
+                          AutomationProperties.Name="Светлая тема">
+                    <StackPanel Orientation="Horizontal" Spacing="6">
+                      <Path Classes="icon small" Data="{StaticResource IconSun}" />
+                      <TextBlock Text="Светлая" VerticalAlignment="Center" />
+                    </StackPanel>
+                  </Button>
                 </StackPanel>
               </Border>
-            </StackPanel>
-          </Border>
+            </Grid>
 
-          <Border Classes="card">
+            <!-- Palette -->
             <StackPanel Spacing="6">
               <Grid ColumnDefinitions="*,Auto">
-                <TextBlock Grid.Column="0" Classes="section" Text="ПОВЕДЕНИЕ" />
-                <TextBlock Grid.Column="1" Classes="hint" Text="при запуске игры" />
+                <TextBlock Grid.Column="0" Classes="label" Text="Палитра" />
+                <TextBlock Grid.Column="1" Classes="hint" Text="{Binding AccentHex}" />
               </Grid>
-              <TextBlock Classes="hint"
-                         Text="Окно лаунчера скрывается, приоритет процесса — BelowNormal. После выхода из игры окно возвращается."
-                         TextWrapping="Wrap" MaxLines="3" />
+              <ItemsControl ItemsSource="{Binding AccentPresets}">
+                <ItemsControl.ItemsPanel>
+                  <ItemsPanelTemplate>
+                    <WrapPanel Orientation="Horizontal" />
+                  </ItemsPanelTemplate>
+                </ItemsControl.ItemsPanel>
+                <ItemsControl.ItemTemplate>
+                  <DataTemplate x:DataType="vm:AccentPreset">
+                    <Button Classes="swatchButton" Classes.active="{Binding IsActive}"
+                            Command="{Binding $parent[ItemsControl].((vm:SettingsViewModel)DataContext).ApplyAccentCommand}"
+                            CommandParameter="{Binding Hex}"
+                            ToolTip.Tip="{Binding Name}"
+                            AutomationProperties.Name="{Binding Name}">
+                      <Border Classes="swatch" Background="{Binding Swatch}" />
+                    </Button>
+                  </DataTemplate>
+                </ItemsControl.ItemTemplate>
+              </ItemsControl>
             </StackPanel>
-          </Border>
-        </StackPanel>
 
-        <!-- Right: window, integrations, service -->
-        <StackPanel Grid.Column="1" Spacing="6">
-          <Border Classes="card" Padding="12">
-            <StackPanel Spacing="7">
-              <Grid ColumnDefinitions="*,Auto">
-                <TextBlock Grid.Column="0" Classes="section" Text="ОКНО ИГРЫ" />
-                <TextBlock Grid.Column="1" Classes="hint"
-                           Text="{Binding ScreenWidth, StringFormat='{}{0}'}" />
-              </Grid>
-              <Grid ColumnDefinitions="*,Auto,*" ColumnSpacing="8">
-                <StackPanel Grid.Column="0" Spacing="3">
-                  <TextBlock Classes="label" Text="Ширина" />
-                  <NumericUpDown Value="{Binding ScreenWidth}"
-                                 Minimum="320" Maximum="7680" Increment="1" FormatString="0"
-                                 AutomationProperties.Name="Ширина окна игры" />
-                </StackPanel>
-                <TextBlock Grid.Column="1" Text="×" VerticalAlignment="Bottom" Margin="0,0,0,7"
-                           Classes="muted" />
-                <StackPanel Grid.Column="2" Spacing="3">
-                  <TextBlock Classes="label" Text="Высота" />
-                  <NumericUpDown Value="{Binding ScreenHeight}"
-                                 Minimum="240" Maximum="4320" Increment="1" FormatString="0"
-                                 AutomationProperties.Name="Высота окна игры" />
-                </StackPanel>
-              </Grid>
-              <TextBlock Classes="hint" Text="Разрешение окна Minecraft по умолчанию." MaxLines="2" />
-            </StackPanel>
-          </Border>
+            <!-- Any colour: HEX and RGB stay in sync, both edit the live accent. -->
+            <Grid ColumnDefinitions="Auto,Auto,Auto,Auto,Auto,*" ColumnSpacing="10">
+              <Border Grid.Column="0" Classes="swatch" Width="38" Height="38"
+                      Background="{Binding AccentSwatch}" VerticalAlignment="Bottom"
+                      ToolTip.Tip="Текущий акцент" />
 
-          <Border Classes="card" Padding="12">
-            <StackPanel Spacing="7">
-              <TextBlock Classes="section" Text="MODRINTH" />
-              <TextBox Text="{Binding ModrinthUserAgent}" AutomationProperties.Name="Modrinth User-Agent" />
-              <TextBlock Classes="hint" Text="Применяется после перезапуска лаунчера." MaxLines="2" />
-            </StackPanel>
-          </Border>
-
-          <Border Classes="card" Padding="12">
-            <StackPanel Spacing="7">
-              <Grid ColumnDefinitions="*,Auto">
-                <TextBlock Grid.Column="0" Classes="section" Text="ОБСЛУЖИВАНИЕ" />
-                <TextBlock Grid.Column="1" Classes="hint" Text="кеш" />
-              </Grid>
-              <Button Content="Очистить кеш"
-                      HorizontalAlignment="Left" Classes="compact"
-                      Command="{Binding ClearCacheCommand}"
-                      AutomationProperties.Name="Очистить кеш иконок и метаданных" />
-              <TextBlock Classes="hint"
-                         Text="Удаляет иконки и метаданные Modrinth (%APPDATA%\MineLauncher\cache)."
-                         TextWrapping="Wrap" MaxLines="2" />
-            </StackPanel>
-          </Border>
-
-          <Border Classes="card" Padding="12">
-            <StackPanel Spacing="7">
-              <Grid ColumnDefinitions="*,Auto">
-                <TextBlock Grid.Column="0" Classes="section" Text="ОБНОВЛЕНИЯ" />
-                <TextBlock Grid.Column="1" Classes="hint" Text="Velopack · статический фид" />
-              </Grid>
-              <TextBlock Classes="hint" Text="{Binding UpdateFeedDisplay}" TextWrapping="Wrap" MaxLines="2" />
-              <TextBlock Classes="hint" Text="{Binding UpdateFeedHint}" TextWrapping="Wrap" MaxLines="2" />
-              <TextBlock Classes="hint"
-                         Text="{Binding $parent[Window].((vm:MainWindowViewModel)DataContext).UpdateStatusDisplay}"
-                         TextWrapping="Wrap" MaxLines="2" />
-              <StackPanel Orientation="Horizontal" Spacing="6">
-                <Button Classes="ghost compact" Content="Проверить"
-                        Command="{Binding $parent[Window].((vm:MainWindowViewModel)DataContext).CheckForUpdatesCommand}"
-                        AutomationProperties.Name="Проверить обновления" />
-                <Button Classes="ghost compact" Content="Что нового"
-                        Command="{Binding $parent[Window].((vm:MainWindowViewModel)DataContext).ShowChangelogCommand}"
-                        AutomationProperties.Name="Открыть историю изменений" />
+              <StackPanel Grid.Column="1" Spacing="3">
+                <TextBlock Classes="label" Text="HEX" />
+                <TextBox Width="118" Text="{Binding AccentHex}"
+                         Watermark="#7DDC92"
+                         AutomationProperties.Name="Акцентный цвет в формате HEX" />
               </StackPanel>
-            </StackPanel>
-          </Border>
 
-          <Border Classes="card" Padding="12">
-            <StackPanel Spacing="7">
-              <Grid ColumnDefinitions="*,Auto">
-                <TextBlock Grid.Column="0" Classes="section" Text="О ЛАУНЧЕРЕ" />
-                <TextBlock Grid.Column="1" Classes="hint" Text="MIT" />
-              </Grid>
-              <TextBlock Classes="hint" Text="{Binding Version, StringFormat='MineLauncher {0}'}" />
-              <TextBlock Classes="hint" Text="Сборка: win-x64 · Avalonia 11" />
-              <WrapPanel>
-                <Button Classes="ghost compact" Content="Modrinth" Margin="0,0,6,4"
-                        Command="{Binding OpenWebsiteCommand}"
-                        CommandParameter="https://modrinth.com"
-                        AutomationProperties.Name="Открыть сайт Modrinth" />
-                <Button Classes="ghost compact" Content="Скины Ely.by" Margin="0,0,0,4"
-                        Command="{Binding OpenWebsiteCommand}"
-                        CommandParameter="https://ely.by/skins"
-                        AutomationProperties.Name="Открыть страницу скинов Ely.by" />
-              </WrapPanel>
-            </StackPanel>
-          </Border>
-        </StackPanel>
-      </Grid>
+              <StackPanel Grid.Column="2" Spacing="3">
+                <TextBlock Classes="label" Text="R" />
+                <NumericUpDown Width="74" Value="{Binding AccentR}" Minimum="0" Maximum="255"
+                               Increment="1" FormatString="0" ShowButtonSpinner="False"
+                               AutomationProperties.Name="Красный канал" />
+              </StackPanel>
+
+              <StackPanel Grid.Column="3" Spacing="3">
+                <TextBlock Classes="label" Text="G" />
+                <NumericUpDown Width="74" Value="{Binding AccentG}" Minimum="0" Maximum="255"
+                               Increment="1" FormatString="0" ShowButtonSpinner="False"
+                               AutomationProperties.Name="Зелёный канал" />
+              </StackPanel>
+
+              <StackPanel Grid.Column="4" Spacing="3">
+                <TextBlock Classes="label" Text="B" />
+                <NumericUpDown Width="74" Value="{Binding AccentB}" Minimum="0" Maximum="255"
+                               Increment="1" FormatString="0" ShowButtonSpinner="False"
+                               AutomationProperties.Name="Синий канал" />
+              </StackPanel>
+
+              <StackPanel Grid.Column="5" Spacing="3" VerticalAlignment="Bottom">
+                <Button Classes="m3text" Content="Сбросить цвет"
+                        Command="{Binding ResetAccentCommand}"
+                        AutomationProperties.Name="Сбросить акцентный цвет" />
+              </StackPanel>
+            </Grid>
+
+            <TextBlock Classes="hint error" Text="HEX должен быть в виде #RRGGBB — например #7DDC92"
+                       IsVisible="{Binding !IsAccentHexValid}" />
+          </StackPanel>
+        </Border>
+
+        <!-- ============ Two columns of groups ============ -->
+        <Grid ColumnDefinitions="*,*" ColumnSpacing="12">
+
+          <!-- Left: game folder, Java, memory -->
+          <StackPanel Grid.Column="0" Spacing="12">
+
+            <Border Classes="m3card">
+              <StackPanel Spacing="12">
+                <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="11">
+                  <Border Grid.Column="0" Classes="m3tile">
+                    <Path Classes="icon" Data="{StaticResource IconFolder}"
+                          HorizontalAlignment="Center" VerticalAlignment="Center" />
+                  </Border>
+                  <StackPanel Grid.Column="1" Spacing="1" VerticalAlignment="Center">
+                    <TextBlock Classes="m3title" Text="Игровая папка" />
+                    <TextBlock Classes="hint" Text="Где лежат версии, моды и сборки." />
+                  </StackPanel>
+                  <TextBlock Grid.Column="2" Classes="hint" Text="пусто = авто"
+                             VerticalAlignment="Center" />
+                </Grid>
+
+                <StackPanel Spacing="6">
+                  <TextBox Text="{Binding GameDirectory}"
+                           Watermark="Пусто — выбрать автоматически"
+                           AutomationProperties.Name="Папка игры" />
+                  <StackPanel Orientation="Horizontal" Spacing="6">
+                    <Button Classes="compact m3tonal" Content="Выбрать…"
+                            Command="{Binding BrowseGameDirectoryCommand}"
+                            AutomationProperties.Name="Выбрать папку игры" />
+                    <Button Classes="ghost compact" Content="Авто"
+                            Command="{Binding ResetGameDirectoryCommand}"
+                            ToolTip.Tip="Выбирать папку автоматически"
+                            AutomationProperties.Name="Выбирать папку игры автоматически" />
+                    <Button Classes="ghost compact" Content=".minecraft"
+                            Command="{Binding UseVanillaGameDirectoryCommand}"
+                            ToolTip.Tip="Стандартная папка %APPDATA%\.minecraft"
+                            AutomationProperties.Name="Использовать папку .minecraft" />
+                  </StackPanel>
+                </StackPanel>
+                <TextBlock Classes="hint" Text="{Binding GameDirectoryHint}" TextWrapping="Wrap" MaxLines="2" />
+              </StackPanel>
+            </Border>
+
+            <Border Classes="m3card">
+              <StackPanel Spacing="12">
+                <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="11">
+                  <Border Grid.Column="0" Classes="m3tile">
+                    <Path Classes="icon" Data="{StaticResource IconCoffee}"
+                          HorizontalAlignment="Center" VerticalAlignment="Center" />
+                  </Border>
+                  <StackPanel Grid.Column="1" Spacing="1" VerticalAlignment="Center">
+                    <TextBlock Classes="m3title" Text="Java" />
+                    <TextBlock Classes="hint" Text="Adoptium JRE под версию Minecraft." />
+                  </StackPanel>
+                  <TextBlock Grid.Column="2" Classes="hint" Text="8 / 17 / 21"
+                             VerticalAlignment="Center" />
+                </Grid>
+
+                <StackPanel Spacing="6">
+                  <TextBox Text="{Binding JavaPath}"
+                           Watermark="Пусто — автоматический поиск Java"
+                           AutomationProperties.Name="Путь к java.exe" />
+                  <StackPanel Orientation="Horizontal" Spacing="6">
+                    <Button Classes="compact m3tonal" Content="Выбрать…"
+                            Command="{Binding BrowseJavaCommand}"
+                            AutomationProperties.Name="Выбрать java.exe" />
+                    <Button Classes="ghost compact" Content="Авто"
+                            Command="{Binding ResetJavaPathCommand}"
+                            AutomationProperties.Name="Автоматический поиск Java" />
+                  </StackPanel>
+                </StackPanel>
+                <CheckBox IsChecked="{Binding AutoDownloadJava}"
+                          Content="Скачивать Java автоматически"
+                          FontSize="{DynamicResource FontSizeSm}"
+                          AutomationProperties.Name="Автоматически скачивать Java" />
+              </StackPanel>
+            </Border>
+
+            <Border Classes="m3card">
+              <StackPanel Spacing="12">
+                <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="11">
+                  <Border Grid.Column="0" Classes="m3tile">
+                    <Path Classes="icon" Data="{StaticResource IconChip}"
+                          HorizontalAlignment="Center" VerticalAlignment="Center" />
+                  </Border>
+                  <StackPanel Grid.Column="1" Spacing="1" VerticalAlignment="Center">
+                    <TextBlock Classes="m3title" Text="Память и JVM" />
+                    <TextBlock Classes="hint" Text="Сколько памяти отдать игре и с какими флагами." />
+                  </StackPanel>
+                  <TextBlock Grid.Column="2" Classes="hint" Text="свои аргументы"
+                             VerticalAlignment="Center" />
+                </Grid>
+
+                <Grid ColumnDefinitions="*,*" ColumnSpacing="8">
+                  <StackPanel Grid.Column="0" Spacing="3">
+                    <TextBlock Classes="label" Text="Объём памяти по умолчанию, МБ" />
+                    <NumericUpDown Value="{Binding MaxRamMb}"
+                                   Minimum="1024" Maximum="32768" Increment="512" FormatString="0"
+                                   AutomationProperties.Name="Объём памяти по умолчанию" />
+                  </StackPanel>
+                  <StackPanel Grid.Column="1" Spacing="3">
+                    <TextBlock Classes="label" Text="Пресет JVM-аргументов" />
+                    <ComboBox ItemsSource="{Binding JvmPresets}"
+                              SelectedItem="{Binding SelectedJvmPreset}"
+                              HorizontalAlignment="Stretch"
+                              AutomationProperties.Name="Пресет JVM-аргументов" />
+                  </StackPanel>
+                </Grid>
+
+                <StackPanel Spacing="3" IsVisible="{Binding IsCustomJvmPreset}">
+                  <TextBlock Classes="label" Text="Свои JVM-аргументы, по одному на строку" />
+                  <TextBox Text="{Binding JvmArgsText}"
+                           AcceptsReturn="True" Height="50"
+                           Classes="mono"
+                           Watermark="-XX:+UseG1GC"
+                           AutomationProperties.Name="Дополнительные JVM-аргументы" />
+                </StackPanel>
+
+                <Border Classes="m3panel">
+                  <StackPanel Spacing="3">
+                    <TextBlock Classes="section" Text="ИТОГОВЫЕ АРГУМЕНТЫ" />
+                    <SelectableTextBlock Classes="mono" Text="{Binding JvmArgsText}"
+                                         IsVisible="{Binding JvmArgsText, Converter={x:Static converters:StringConverters.IsNotNullOrEmpty}}"
+                                         TextWrapping="Wrap" MaxLines="3" />
+                    <TextBlock Classes="hint"
+                               Text="Пользовательских аргументов нет — применяются аргументы по умолчанию."
+                               IsVisible="{Binding JvmArgsText, Converter={x:Static converters:StringConverters.IsNullOrEmpty}}"
+                               TextWrapping="Wrap" MaxLines="3" />
+                  </StackPanel>
+                </Border>
+              </StackPanel>
+            </Border>
+
+            <Border Classes="m3card">
+              <StackPanel Spacing="10">
+                <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="11">
+                  <Border Grid.Column="0" Classes="m3tile">
+                    <Path Classes="icon" Data="{StaticResource IconWindow}"
+                          HorizontalAlignment="Center" VerticalAlignment="Center" />
+                  </Border>
+                  <StackPanel Grid.Column="1" Spacing="1" VerticalAlignment="Center">
+                    <TextBlock Classes="m3title" Text="Окно игры" />
+                    <TextBlock Classes="hint" Text="Разрешение окна Minecraft по умолчанию." />
+                  </StackPanel>
+                  <TextBlock Grid.Column="2" Classes="hint"
+                             Text="{Binding ScreenWidth, StringFormat='{}{0}'}"
+                             VerticalAlignment="Center" />
+                </Grid>
+                <Grid ColumnDefinitions="*,Auto,*" ColumnSpacing="8">
+                  <StackPanel Grid.Column="0" Spacing="3">
+                    <TextBlock Classes="label" Text="Ширина" />
+                    <NumericUpDown Value="{Binding ScreenWidth}"
+                                   Minimum="320" Maximum="7680" Increment="1" FormatString="0"
+                                   AutomationProperties.Name="Ширина окна игры" />
+                  </StackPanel>
+                  <TextBlock Grid.Column="1" Text="×" VerticalAlignment="Bottom" Margin="0,0,0,7"
+                             Classes="muted" />
+                  <StackPanel Grid.Column="2" Spacing="3">
+                    <TextBlock Classes="label" Text="Высота" />
+                    <NumericUpDown Value="{Binding ScreenHeight}"
+                                   Minimum="240" Maximum="4320" Increment="1" FormatString="0"
+                                   AutomationProperties.Name="Высота окна игры" />
+                  </StackPanel>
+                </Grid>
+              </StackPanel>
+            </Border>
+          </StackPanel>
+
+          <!-- Right: behaviour, integrations, service, about -->
+          <StackPanel Grid.Column="1" Spacing="12">
+
+            <Border Classes="m3card">
+              <StackPanel Spacing="10">
+                <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="11">
+                  <Border Grid.Column="0" Classes="m3tile">
+                    <Path Classes="icon" Data="{StaticResource IconSparkle}"
+                          HorizontalAlignment="Center" VerticalAlignment="Center" />
+                  </Border>
+                  <StackPanel Grid.Column="1" Spacing="1" VerticalAlignment="Center">
+                    <TextBlock Classes="m3title" Text="Поведение" />
+                    <TextBlock Classes="hint" Text="При запуске игры." />
+                  </StackPanel>
+                </Grid>
+                <TextBlock Classes="hint" TextWrapping="Wrap" MaxLines="3"
+                           Text="Окно лаунчера скрывается, приоритет процесса — BelowNormal. После выхода из игры окно возвращается." />
+              </StackPanel>
+            </Border>
+
+            <Border Classes="m3card">
+              <StackPanel Spacing="10">
+                <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="11">
+                  <Border Grid.Column="0" Classes="m3tile">
+                    <Path Classes="icon" Data="{StaticResource IconGlobe}"
+                          HorizontalAlignment="Center" VerticalAlignment="Center" />
+                  </Border>
+                  <StackPanel Grid.Column="1" Spacing="1" VerticalAlignment="Center">
+                    <TextBlock Classes="m3title" Text="Modrinth" />
+                    <TextBlock Classes="hint" Text="Применяется после перезапуска лаунчера." />
+                  </StackPanel>
+                </Grid>
+                <TextBox Text="{Binding ModrinthUserAgent}" AutomationProperties.Name="Modrinth User-Agent" />
+              </StackPanel>
+            </Border>
+
+            <Border Classes="m3card">
+              <StackPanel Spacing="10">
+                <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="11">
+                  <Border Grid.Column="0" Classes="m3tile">
+                    <Path Classes="icon" Data="{StaticResource IconTrash}"
+                          HorizontalAlignment="Center" VerticalAlignment="Center" />
+                  </Border>
+                  <StackPanel Grid.Column="1" Spacing="1" VerticalAlignment="Center">
+                    <TextBlock Classes="m3title" Text="Обслуживание" />
+                    <TextBlock Classes="hint" Text="Иконки и метаданные Modrinth в кеше." />
+                  </StackPanel>
+                </Grid>
+                <Button Classes="m3tonal compact" Content="Очистить кеш"
+                        Command="{Binding ClearCacheCommand}"
+                        AutomationProperties.Name="Очистить кеш иконок и метаданных" />
+                <TextBlock Classes="hint" TextWrapping="Wrap" MaxLines="2"
+                           Text="Удаляет %APPDATA%\MineLauncher\cache — иконки загрузятся заново." />
+              </StackPanel>
+            </Border>
+
+            <Border Classes="m3card">
+              <StackPanel Spacing="10">
+                <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="11">
+                  <Border Grid.Column="0" Classes="m3tile">
+                    <Path Classes="icon" Data="{StaticResource IconDownload}"
+                          HorizontalAlignment="Center" VerticalAlignment="Center" />
+                  </Border>
+                  <StackPanel Grid.Column="1" Spacing="1" VerticalAlignment="Center">
+                    <TextBlock Classes="m3title" Text="Обновления" />
+                    <TextBlock Classes="hint" Text="Velopack · статический фид" />
+                  </StackPanel>
+                </Grid>
+
+                <Border Classes="m3panel">
+                  <StackPanel Spacing="4">
+                    <TextBlock Classes="hint" Text="{Binding UpdateFeedDisplay}" TextWrapping="Wrap" MaxLines="2" />
+                    <TextBlock Classes="hint" Text="{Binding UpdateFeedHint}" TextWrapping="Wrap" MaxLines="2" />
+                    <TextBlock Classes="hint" TextWrapping="Wrap" MaxLines="2"
+                               Text="{Binding $parent[Window].((vm:MainWindowViewModel)DataContext).UpdateStatusDisplay}" />
+                  </StackPanel>
+                </Border>
+
+                <StackPanel Orientation="Horizontal" Spacing="6">
+                  <Button Classes="m3tonal compact" Content="Проверить"
+                          Command="{Binding $parent[Window].((vm:MainWindowViewModel)DataContext).CheckForUpdatesCommand}"
+                          AutomationProperties.Name="Проверить обновления" />
+                  <Button Classes="ghost compact" Content="Что нового"
+                          Command="{Binding $parent[Window].((vm:MainWindowViewModel)DataContext).ShowChangelogCommand}"
+                          AutomationProperties.Name="Открыть историю изменений" />
+                </StackPanel>
+              </StackPanel>
+            </Border>
+
+            <Border Classes="m3card">
+              <StackPanel Spacing="10">
+                <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="11">
+                  <Border Grid.Column="0" Classes="m3tile">
+                    <Path Classes="icon" Data="{StaticResource IconInfo}"
+                          HorizontalAlignment="Center" VerticalAlignment="Center" />
+                  </Border>
+                  <StackPanel Grid.Column="1" Spacing="1" VerticalAlignment="Center">
+                    <TextBlock Classes="m3title" Text="О лаунчере" />
+                    <TextBlock Classes="hint"
+                               Text="{Binding Version, StringFormat='MineLauncher {0} · MIT'}" />
+                  </StackPanel>
+                </Grid>
+                <TextBlock Classes="hint" Text="Сборка: win-x64 · Avalonia 11 · CmlLib" />
+                <WrapPanel>
+                  <Button Classes="ghost compact" Content="Modrinth" Margin="0,0,6,4"
+                          Command="{Binding OpenWebsiteCommand}"
+                          CommandParameter="https://modrinth.com"
+                          AutomationProperties.Name="Открыть сайт Modrinth" />
+                  <Button Classes="ghost compact" Content="Скины Ely.by" Margin="0,0,0,4"
+                          Command="{Binding OpenWebsiteCommand}"
+                          CommandParameter="https://ely.by/skins"
+                          AutomationProperties.Name="Открыть страницу скинов Ely.by" />
+                </WrapPanel>
+              </StackPanel>
+            </Border>
+          </StackPanel>
+        </Grid>
+      </StackPanel>
     </ScrollViewer>
 
     <!-- Save result. -->
     <Border Grid.Row="2" BorderBrush="{DynamicResource BorderBrush}" BorderThickness="0,1,0,0"
-            Padding="0,8,0,0">
+            Padding="0,10,0,0">
       <Grid ColumnDefinitions="Auto,*" ColumnSpacing="7">
         <Border Classes="statusDot" IsVisible="{Binding !IsSaving}" />
         <TextBlock Grid.Column="1" Classes="hint" Text="{Binding Status}" TextWrapping="Wrap"

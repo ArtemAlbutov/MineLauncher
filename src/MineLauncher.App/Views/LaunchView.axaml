@@ -6,20 +6,19 @@
              xmlns:controls="using:MineLauncher.App.Controls">
 
   <ScrollViewer HorizontalScrollBarVisibility="Disabled" VerticalScrollBarVisibility="Auto">
-    <StackPanel Spacing="12" MaxWidth="1120" HorizontalAlignment="Stretch">
-      <!-- Header -->
-      <Grid ColumnDefinitions="*,Auto" ColumnSpacing="14">
-        <StackPanel Grid.Column="0" Spacing="2">
-          <TextBlock Classes="pageTitle" Text="Запуск" />
-          <TextBlock Classes="hint" Text="Активная сборка, аккаунт и память — на одном экране." />
+    <StackPanel Spacing="20" Margin="0,0,10,12">
+
+      <!-- ============ Welcome ============ -->
+      <Grid ColumnDefinitions="*,Auto" ColumnSpacing="16">
+        <StackPanel Grid.Column="0" Spacing="4" VerticalAlignment="Center">
+          <TextBlock Classes="welcomeTitle" Text="{Binding GreetingTitle}" />
+          <TextBlock Classes="hint" FontSize="12.5" Text="{Binding LaunchSummary}" />
         </StackPanel>
-        <Button Grid.Column="1" Classes="accent"
-                VerticalAlignment="Center"
+        <Button Grid.Column="1" Classes="accent m3pill" VerticalAlignment="Center"
                 Command="{Binding Modpacks.CreateBuildCommand}"
                 AutomationProperties.Name="Создать сборку Minecraft">
-          <StackPanel Orientation="Horizontal" Spacing="7">
-            <Path Classes="icon small" Data="{StaticResource IconPlus}"
-                  Stroke="{DynamicResource TextOnAccentBrush}" />
+          <StackPanel Orientation="Horizontal" Spacing="8">
+            <Path Classes="icon small" Data="{StaticResource IconPlus}" />
             <TextBlock Text="Создать сборку" VerticalAlignment="Center" />
           </StackPanel>
         </Button>
@@ -38,7 +37,7 @@
             <ProgressBar Grid.Column="0" Width="16" Height="4" IsIndeterminate="True"
                          VerticalAlignment="Center" />
             <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="8" VerticalAlignment="Center">
-              <TextBlock Classes="section" Text="Скачивание" VerticalAlignment="Center" />
+              <TextBlock Classes="section" Text="СКАЧИВАНИЕ" VerticalAlignment="Center" />
               <TextBlock Text="{Binding InstallSummary}" FontSize="{DynamicResource FontSizeSm}"
                          TextTrimming="CharacterEllipsis" MaxLines="1" VerticalAlignment="Center" />
             </StackPanel>
@@ -59,28 +58,27 @@
       </Border>
 
       <!-- Welcome state: a fresh install has no build yet. -->
-      <Border Classes="emptyState" IsVisible="{Binding !Modpacks.HasAnyBuilds}" Padding="28">
+      <Border Classes="m3card" IsVisible="{Binding !Modpacks.HasAnyBuilds}" Padding="32">
         <StackPanel Spacing="10" HorizontalAlignment="Center" MaxWidth="760">
           <Border Width="56" Height="56" CornerRadius="28" Background="{DynamicResource AccentSubtleBrush}"
                   HorizontalAlignment="Center">
             <Path Classes="icon accent" Data="{StaticResource IconSparkle}"
                   Width="26" Height="26" HorizontalAlignment="Center" />
           </Border>
-          <TextBlock Classes="emptyTitle" Text="Добро пожаловать в MineLauncher"
+          <TextBlock Classes="m3title" Text="Добро пожаловать в MineLauncher"
                      HorizontalAlignment="Center" />
-          <TextBlock Classes="emptyHint"
+          <TextBlock Classes="hint"
                      Text="Начните с аккаунта и сборки. Можно создать сборку вручную, импортировать .mrpack или подключить готовую папку — файлы и миры останутся на месте."
                      TextWrapping="Wrap" TextAlignment="Center" />
           <WrapPanel HorizontalAlignment="Center">
             <Button Classes="accent" Margin="0,0,8,6"
                     Command="{Binding Modpacks.CreateBuildCommand}">
               <StackPanel Orientation="Horizontal" Spacing="7">
-                <Path Classes="icon small" Data="{StaticResource IconPlus}"
-                      Stroke="{DynamicResource TextOnAccentBrush}" />
+                <Path Classes="icon small" Data="{StaticResource IconPlus}" />
                 <TextBlock Text="Создать сборку" VerticalAlignment="Center" />
               </StackPanel>
             </Button>
-            <Button Classes="ghost" Content="Импортировать .mrpack" Margin="0,0,8,6"
+            <Button Classes="outlined" Content="Импортировать .mrpack" Margin="0,0,8,6"
                     Command="{Binding Modpacks.ImportCommand}" />
             <Button Classes="ghost" Content="Подключить папку" Margin="0,0,8,6"
                     Command="{Binding Modpacks.AttachFolderCommand}" />
@@ -91,85 +89,165 @@
         </StackPanel>
       </Border>
 
-      <!-- Active build hero. -->
-      <Border Classes="hero" IsVisible="{Binding Modpacks.HasAnyBuilds}">
-        <Grid ColumnDefinitions="*,300" ColumnSpacing="6">
-          <StackPanel Grid.Column="0" Spacing="8" VerticalAlignment="Center">
-            <StackPanel Orientation="Horizontal" Spacing="7">
-              <Border Classes="badge accent">
-                <TextBlock Text="АКТИВНАЯ СБОРКА" />
-              </Border>
-              <TextBlock Classes="hint" Text="{Binding Modpacks.ActiveBuild.SourceLabel}"
-                         VerticalAlignment="Center" />
+      <!-- ============ Hero + side column ============ -->
+      <Grid ColumnDefinitions="*,314" ColumnSpacing="14" IsVisible="{Binding Modpacks.HasAnyBuilds}">
+
+        <Border Grid.Column="0" Classes="hero" VerticalAlignment="Top">
+          <Grid ColumnDefinitions="*,240" ColumnSpacing="12">
+            <StackPanel Grid.Column="0" Spacing="10" VerticalAlignment="Center">
+              <StackPanel Orientation="Horizontal" Spacing="9" VerticalAlignment="Center">
+                <Border Classes="badge accent">
+                  <TextBlock Text="АКТИВНАЯ СБОРКА" />
+                </Border>
+                <TextBlock Classes="hint" Text="{Binding Modpacks.ActiveBuild.SourceLabel}"
+                           VerticalAlignment="Center" FontSize="10" />
+              </StackPanel>
+
+              <TextBlock Classes="heroTitle" Text="{Binding Modpacks.ActiveBuild.Name}"
+                         TextTrimming="CharacterEllipsis" MaxLines="1" />
+
+              <TextBlock Classes="hint" FontSize="11.5"
+                         Text="{Binding Modpacks.ActiveBuild.Summary}"
+                         TextTrimming="CharacterEllipsis" MaxLines="1" MaxWidth="520"
+                         HorizontalAlignment="Left" />
+
+              <WrapPanel Margin="0,1,0,0">
+                <Border Classes="chip" Margin="0,0,5,0" IsVisible="{Binding Modpacks.ActiveBuild.IsActive}">
+                  <TextBlock Text="Выбрано" />
+                </Border>
+                <Border Classes="chip" Margin="0,0,5,0">
+                  <TextBlock Text="{Binding Modpacks.ActiveBuild.SourceLabel}" />
+                </Border>
+                <Border Classes="chip" Margin="0,0,5,0" IsVisible="{Binding Modpacks.ActiveBuild.HasCustomRam}">
+                  <TextBlock Text="{Binding Modpacks.ActiveBuild.RamLabel}" />
+                </Border>
+              </WrapPanel>
+
+              <StackPanel Orientation="Horizontal" Spacing="8" Margin="0,6,0,0">
+                <Button Classes="accent" MinHeight="42" Padding="20,0"
+                        Command="{Binding Modpacks.PlayBuildCommand}"
+                        CommandParameter="{Binding Modpacks.SelectedModpack}"
+                        AutomationProperties.Name="Играть в активную сборку">
+                  <StackPanel Orientation="Horizontal" Spacing="8">
+                    <Path Classes="icon small solid" Data="{StaticResource IconPlay}" />
+                    <TextBlock Text="Играть" VerticalAlignment="Center" />
+                  </StackPanel>
+                </Button>
+                <Button Classes="outlined" MinHeight="42" Content="Открыть папку"
+                        Command="{Binding Modpacks.OpenFolderCommand}"
+                        AutomationProperties.Name="Открыть папку активной сборки" />
+              </StackPanel>
             </StackPanel>
 
-            <TextBlock Classes="heroTitle" Text="{Binding Modpacks.ActiveBuild.Name}"
-                       TextTrimming="CharacterEllipsis" MaxLines="1" />
+            <!-- Hero art: the active build's own tile. Replaces the decorative cubes. -->
+            <Grid Grid.Column="1" Width="240" Height="196" VerticalAlignment="Center" IsHitTestVisible="False">
+              <Ellipse Width="196" Height="196" HorizontalAlignment="Center" VerticalAlignment="Center"
+                       Fill="{DynamicResource AccentSoftBrush}" Opacity="0.5">
+                <Ellipse.Effect>
+                  <BlurEffect Radius="46" />
+                </Ellipse.Effect>
+              </Ellipse>
 
-            <TextBlock Classes="secondary" FontSize="12" Text="{Binding Modpacks.ActiveBuild.Summary}"
-                       TextTrimming="CharacterEllipsis" MaxLines="2" MaxWidth="560"
-                       HorizontalAlignment="Left" />
+              <Border Width="160" Height="160" CornerRadius="44" HorizontalAlignment="Center" VerticalAlignment="Center"
+                      Background="{DynamicResource AccentSubtleBrush}"
+                      BorderBrush="{DynamicResource BadgeAccentBorderBrush}" BorderThickness="1">
+                <Panel>
+                  <TextBlock Text="{Binding Modpacks.ActiveBuild.Initials}" Classes="accent"
+                             FontSize="40" FontWeight="Bold"
+                             HorizontalAlignment="Center" VerticalAlignment="Center"
+                             IsVisible="{Binding !Modpacks.ActiveBuild.HasIcon}" />
+                  <Image Source="{Binding Modpacks.ActiveBuild.Icon}" Width="96" Height="96" Stretch="Uniform"
+                         RenderOptions.BitmapInterpolationMode="HighQuality"
+                         HorizontalAlignment="Center" VerticalAlignment="Center"
+                         IsVisible="{Binding Modpacks.ActiveBuild.HasIcon}" />
+                </Panel>
+              </Border>
 
-            <WrapPanel>
-              <Border Classes="badge accent" Margin="0,0,5,4" IsVisible="{Binding Modpacks.ActiveBuild.IsActive}">
-                <TextBlock Text="Выбрано" />
-              </Border>
-              <Border Classes="badge" Margin="0,0,5,4">
-                <TextBlock Text="{Binding Modpacks.ActiveBuild.SourceLabel}" />
-              </Border>
-              <Border Classes="badge" Margin="0,0,5,4" IsVisible="{Binding Modpacks.ActiveBuild.HasCustomRam}">
-                <TextBlock Text="{Binding Modpacks.ActiveBuild.RamLabel}" />
-              </Border>
-            </WrapPanel>
+              <Ellipse Width="6" Height="6" HorizontalAlignment="Left" VerticalAlignment="Top"
+                       Margin="20,32,0,0" Fill="{DynamicResource AccentBrush}" Opacity="0.55" />
+              <Ellipse Width="4" Height="4" HorizontalAlignment="Right" VerticalAlignment="Bottom"
+                       Margin="0,0,28,36" Fill="{DynamicResource TextTertiaryBrush}" Opacity="0.5" />
+              <Ellipse Width="3" Height="3" HorizontalAlignment="Right" VerticalAlignment="Top"
+                       Margin="0,28,36,0" Fill="{DynamicResource AccentBrush}" Opacity="0.35" />
+            </Grid>
+          </Grid>
+        </Border>
 
-            <StackPanel Orientation="Horizontal" Spacing="8" Margin="0,3,0,0">
-              <Button Classes="accent play"
-                      Command="{Binding Modpacks.PlayBuildCommand}"
-                      CommandParameter="{Binding Modpacks.SelectedModpack}"
-                      AutomationProperties.Name="Играть в активную сборку">
-                <StackPanel Orientation="Horizontal" Spacing="8">
-                  <Path Classes="icon small solid" Data="{StaticResource IconPlay}"
-                        Fill="{DynamicResource TextOnAccentBrush}" />
-                  <TextBlock Text="Играть" VerticalAlignment="Center" />
+        <!-- Side column: who is playing and how much memory the game gets. -->
+        <StackPanel Grid.Column="1" Spacing="14">
+          <Border Classes="m3card">
+            <StackPanel Spacing="12">
+              <Grid ColumnDefinitions="Auto,*" ColumnSpacing="11">
+                <Border Grid.Column="0" Width="42" Height="42" ClipToBounds="True"
+                        CornerRadius="{DynamicResource RadiusMedium}"
+                        Background="{DynamicResource SurfaceAltBrush}">
+                  <Panel>
+                    <Image Stretch="UniformToFill" RenderOptions.BitmapInterpolationMode="None"
+                           Source="avares://MineLauncher/Resources/icon-app.png"
+                           IsVisible="{Binding AccountAvatar, Converter={x:Static ObjectConverters.IsNull}}" />
+                    <Image Stretch="UniformToFill" RenderOptions.BitmapInterpolationMode="None"
+                           Source="{Binding AccountAvatar}" />
+                  </Panel>
+                </Border>
+                <StackPanel Grid.Column="1" Spacing="2" VerticalAlignment="Center" ClipToBounds="True">
+                  <TextBlock Text="{Binding SelectedAccount.Account.Username, FallbackValue='Нет аккаунта'}"
+                             FontSize="14" FontWeight="SemiBold"
+                             TextWrapping="NoWrap" TextTrimming="CharacterEllipsis" MaxLines="1" />
+                  <TextBlock Classes="hint" FontSize="10.5"
+                             Text="{Binding SelectedAccount.AccountSubtitle, FallbackValue='Добавить аккаунт'}"
+                             TextWrapping="NoWrap" TextTrimming="CharacterEllipsis" MaxLines="1" />
+                </StackPanel>
+              </Grid>
+
+              <Button Classes="m3tonal" HorizontalAlignment="Stretch" MinHeight="38"
+                      Command="{Binding OpenAccountsCommand}"
+                      IsEnabled="{Binding HasAccounts}"
+                      AutomationProperties.Name="Открыть окно аккаунтов">
+                <StackPanel Orientation="Horizontal" Spacing="7" HorizontalAlignment="Center">
+                  <Path Classes="icon small" Data="{StaticResource IconUser}" />
+                  <TextBlock Text="Сменить скин" VerticalAlignment="Center" />
                 </StackPanel>
               </Button>
-              <Button Classes="ghost" Content="Открыть папку"
-                      Command="{Binding Modpacks.OpenFolderCommand}"
-                      AutomationProperties.Name="Открыть папку активной сборки" />
             </StackPanel>
-          </StackPanel>
+          </Border>
 
-          <!-- Decorative isometric blocks: a quiet Minecraft cue, not an image dependency. -->
-          <Grid Grid.Column="1" VerticalAlignment="Center" IsHitTestVisible="False">
-            <Viewbox Stretch="Uniform" HorizontalAlignment="Right" VerticalAlignment="Center"
-                     Opacity="0.96">
-              <Canvas Width="260" Height="200">
-                <Polygon Points="40,80 80,40 120,80 80,120" Fill="{DynamicResource HeroCubeTopBrush}" />
-                <Polygon Points="40,80 80,120 80,180 40,140" Fill="{DynamicResource HeroCubeLeftBrush}" />
-                <Polygon Points="80,120 120,80 120,140 80,180" Fill="{DynamicResource HeroCubeRightBrush}" />
-                <Polygon Points="40,80 80,120 80,128 40,88" Fill="{DynamicResource HeroCubeGrassBrush}" />
-                <Polygon Points="80,120 120,80 120,88 80,128" Fill="{DynamicResource HeroCubeGrassBrush}" Opacity="0.85" />
+          <Border Classes="m3card">
+            <StackPanel Spacing="6">
+              <Grid ColumnDefinitions="*,Auto">
+                <TextBlock Grid.Column="0" Classes="label" Text="Память" />
+                <TextBlock Grid.Column="1" Classes="hint" FontSize="10.5"
+                           Text="{Binding MaxRamMb, StringFormat='{}{0} МБ'}" />
+              </Grid>
+              <TextBlock Classes="ramValue" Text="{Binding MaxRamMb, StringFormat='{}{0} МБ'}" />
+              <Slider Minimum="1024" Maximum="32768" TickFrequency="512" IsSnapToTickEnabled="True"
+                      Value="{Binding MaxRamMb, Mode=TwoWay}"
+                      IsEnabled="{Binding !IsBusy}"
+                      AutomationProperties.Name="Оперативная память в мегабайтах" />
+            </StackPanel>
+          </Border>
 
-                <Polygon Points="150,46 174,22 198,46 174,70" Fill="{DynamicResource HeroCubeTopBrush}" Opacity="0.9" />
-                <Polygon Points="150,46 174,70 174,114 150,90" Fill="{DynamicResource HeroCubeLeftBrush}" Opacity="0.9" />
-                <Polygon Points="174,70 198,46 198,90 174,114" Fill="{DynamicResource HeroCubeRightBrush}" Opacity="0.9" />
-                <Polygon Points="150,46 174,70 174,77 150,53" Fill="{DynamicResource HeroCubeGrassBrush}" Opacity="0.85" />
-
-                <Polygon Points="205,118 220,103 235,118 220,133" Fill="{DynamicResource HeroCubeTopBrush}" Opacity="0.75" />
-                <Polygon Points="205,118 220,133 220,160 205,145" Fill="{DynamicResource HeroCubeLeftBrush}" Opacity="0.75" />
-                <Polygon Points="220,133 235,118 235,145 220,160" Fill="{DynamicResource HeroCubeRightBrush}" Opacity="0.75" />
-
-                <Rectangle Canvas.Left="132" Canvas.Top="148" Width="4" Height="4" Fill="{DynamicResource HeroCubeTopBrush}" Opacity="0.5" />
-                <Rectangle Canvas.Left="242" Canvas.Top="92" Width="3" Height="3" Fill="{DynamicResource HeroCubeGrassBrush}" Opacity="0.6" />
-                <Rectangle Canvas.Left="128" Canvas.Top="32" Width="3" Height="3" Fill="{DynamicResource HeroCubeGrassBrush}" Opacity="0.35" />
-              </Canvas>
-            </Viewbox>
-            <TextBlock Classes="hint" HorizontalAlignment="Right" VerticalAlignment="Bottom"
-                       Text="{Binding Modpacks.ActiveBuild.ImportedAt}"
-                       TextTrimming="CharacterEllipsis" MaxLines="1" />
-          </Grid>
-        </Grid>
-      </Border>
+          <Border Classes="m3card">
+            <StackPanel Spacing="10">
+              <TextBlock Classes="label" Text="СТАТИСТИКА" />
+              <Grid ColumnDefinitions="*,Auto" ColumnSpacing="10">
+                <TextBlock Grid.Column="0" Classes="hint" Text="Сыграно" VerticalAlignment="Center" />
+                <TextBlock Grid.Column="1" FontWeight="SemiBold" Text="{Binding Settings.PlaytimeLabel}"
+                           VerticalAlignment="Center" />
+              </Grid>
+              <Grid ColumnDefinitions="*,Auto" ColumnSpacing="10">
+                <TextBlock Grid.Column="0" Classes="hint" Text="Запусков" VerticalAlignment="Center" />
+                <TextBlock Grid.Column="1" FontWeight="SemiBold" Text="{Binding Settings.SessionsLabel}"
+                           VerticalAlignment="Center" />
+              </Grid>
+              <Grid ColumnDefinitions="*,Auto" ColumnSpacing="10">
+                <TextBlock Grid.Column="0" Classes="hint" Text="Последний" VerticalAlignment="Center" />
+                <TextBlock Grid.Column="1" FontWeight="SemiBold" Text="{Binding Settings.LastPlayedLabel}"
+                           VerticalAlignment="Center" TextTrimming="CharacterEllipsis" MaxLines="1" />
+              </Grid>
+            </StackPanel>
+          </Border>
+        </StackPanel>
+      </Grid>
 
       <!-- Compact crash report with the original actions. -->
       <Border Classes="crashStrip" IsVisible="{Binding HasCrash}">
@@ -210,36 +288,43 @@
         </StackPanel>
       </Border>
 
-      <!-- Build cards. -->
-      <StackPanel Spacing="8" IsVisible="{Binding Modpacks.HasAnyBuilds}">
+      <!-- ============ Builds ============ -->
+      <StackPanel Spacing="10" IsVisible="{Binding Modpacks.HasAnyBuilds}">
         <Grid ColumnDefinitions="*,Auto" ColumnSpacing="12">
           <TextBlock Grid.Column="0" Classes="section" Text="МОИ СБОРКИ" VerticalAlignment="Center" />
-          <Button Grid.Column="1" Classes="ghost compact"
+          <Button Grid.Column="1" Classes="m3text" Padding="6,0" MinHeight="24"
                   Command="{Binding NavigateCommand}" CommandParameter="modpacks"
                   AutomationProperties.Name="Открыть раздел модпаков">
-            <StackPanel Orientation="Horizontal" Spacing="5">
-              <TextBlock Text="Все модпаки" VerticalAlignment="Center" />
-              <Path Classes="icon small" Data="{StaticResource IconChevronRight}" />
-            </StackPanel>
+            <TextBlock Text="Все модпаки" FontSize="12" FontWeight="SemiBold" />
           </Button>
         </Grid>
 
-        <ItemsControl ItemsSource="{Binding Modpacks.LaunchCards}" IsVisible="{Binding Modpacks.HasAnyBuilds}">
+        <!-- Nothing matches the app bar query: say it instead of showing an empty grid. -->
+        <Border Classes="m3panel" IsVisible="{Binding !Modpacks.HasFilteredBuilds}">
+          <StackPanel Spacing="4" HorizontalAlignment="Center">
+            <TextBlock Text="По вашим сборкам ничего не нашлось" FontWeight="SemiBold"
+                       HorizontalAlignment="Center" />
+            <TextBlock Classes="hint" TextAlignment="Center"
+                       Text="Поиск в шапке смотрит только сборки на этом компьютере — попробуйте другое название." />
+          </StackPanel>
+        </Border>
+
+        <ItemsControl ItemsSource="{Binding Modpacks.FilteredLaunchCards}">
           <ItemsControl.ItemsPanel>
             <ItemsPanelTemplate>
-              <UniformGrid Columns="3" />
+              <UniformGrid Columns="2" />
             </ItemsPanelTemplate>
           </ItemsControl.ItemsPanel>
           <ItemsControl.ItemTemplate>
             <DataTemplate x:DataType="vm:ModpackItemViewModel">
-              <controls:SelectableCard Classes="card" Classes.active="{Binding IsActive}"
-                                       Margin="0,0,8,8" Padding="10"
+              <controls:SelectableCard Classes="buildCard" Classes.active="{Binding IsActive}"
+                                       Margin="0,0,13,13" Padding="17"
                                        Command="{Binding $parent[UserControl].((vm:MainWindowViewModel)DataContext).Modpacks.SetActiveBuildCommand}"
                                        CommandParameter="{Binding}"
                                        AutomationProperties.Name="Сделать сборку активной">
-                <StackPanel Spacing="6">
-                  <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="9">
-                    <Border Grid.Column="0" Classes="iconTile">
+                <StackPanel Spacing="12">
+                  <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="11">
+                    <Border Grid.Column="0" Classes="iconBox">
                       <Panel>
                         <TextBlock Text="{Binding Initials}" Classes="accent" FontWeight="Bold"
                                    FontSize="12" HorizontalAlignment="Center" VerticalAlignment="Center"
@@ -249,129 +334,72 @@
                                IsVisible="{Binding HasIcon}" />
                       </Panel>
                     </Border>
-                    <StackPanel Grid.Column="1" Spacing="1" VerticalAlignment="Center" ClipToBounds="True">
-                      <TextBlock Text="{Binding Name}" FontWeight="SemiBold" FontSize="12"
+                    <StackPanel Grid.Column="1" Spacing="2" VerticalAlignment="Center" ClipToBounds="True">
+                      <TextBlock Text="{Binding Name}" FontWeight="SemiBold" FontSize="14"
                                  TextTrimming="CharacterEllipsis" MaxLines="1" />
-                      <TextBlock Text="{Binding Summary}" Classes="hint"
+                      <TextBlock Classes="hint" FontSize="10.5" Text="{Binding Summary}"
                                  TextTrimming="CharacterEllipsis" MaxLines="1" />
                     </StackPanel>
-                    <Button Grid.Column="2" Classes="icon"
-                            Command="{Binding $parent[UserControl].((vm:MainWindowViewModel)DataContext).Modpacks.OpenFolderCommand}"
-                            CommandParameter="{Binding}"
-                            ToolTip.Tip="Открыть папку сборки"
-                            AutomationProperties.Name="Открыть папку сборки">
-                      <Path Classes="icon small" Data="{StaticResource IconDots}" />
+                    <Button Grid.Column="2" Classes="icon" MinWidth="28" MinHeight="28"
+                            ToolTip.Tip="Ещё"
+                            AutomationProperties.Name="Действия со сборкой">
+                      <StackPanel Orientation="Horizontal" Spacing="2.5" VerticalAlignment="Center">
+                        <Ellipse Width="3" Height="3" Fill="{DynamicResource TextSecondaryBrush}" />
+                        <Ellipse Width="3" Height="3" Fill="{DynamicResource TextSecondaryBrush}" />
+                        <Ellipse Width="3" Height="3" Fill="{DynamicResource TextSecondaryBrush}" />
+                      </StackPanel>
+                      <Button.Flyout>
+                        <MenuFlyout>
+                          <MenuItem Header="Открыть папку"
+                                    Command="{Binding $parent[UserControl].((vm:MainWindowViewModel)DataContext).Modpacks.OpenFolderCommand}"
+                                    CommandParameter="{Binding}" />
+                          <MenuItem Header="Сменить обложку…"
+                                    Command="{Binding $parent[UserControl].((vm:MainWindowViewModel)DataContext).Modpacks.ChangeCoverCommand}"
+                                    CommandParameter="{Binding}" />
+                          <MenuItem Header="Сбросить обложку"
+                                    Command="{Binding $parent[UserControl].((vm:MainWindowViewModel)DataContext).Modpacks.ResetCoverCommand}"
+                                    CommandParameter="{Binding}" />
+                          <MenuItem Header="Удалить сборку"
+                                    Command="{Binding $parent[UserControl].((vm:MainWindowViewModel)DataContext).Modpacks.DeleteBuildCommand}"
+                                    CommandParameter="{Binding}" />
+                        </MenuFlyout>
+                      </Button.Flyout>
                     </Button>
                   </Grid>
 
                   <WrapPanel>
-                    <Border Classes="badge accent" Margin="0,0,4,3" IsVisible="{Binding IsActive}">
+                    <Border Classes="chip" Margin="0,0,5,0" IsVisible="{Binding IsActive}">
                       <TextBlock Text="Выбрано" />
                     </Border>
-                    <Border Classes="badge" Margin="0,0,4,3">
+                    <Border Classes="chip" Margin="0,0,5,0">
                       <TextBlock Text="{Binding SourceLabel}" />
                     </Border>
-                    <Border Classes="badge" Margin="0,0,4,3" IsVisible="{Binding HasCustomRam}">
+                    <Border Classes="chip" Margin="0,0,5,0" IsVisible="{Binding HasCustomRam}">
                       <TextBlock Text="{Binding RamLabel}" />
                     </Border>
                   </WrapPanel>
 
-                  <Grid ColumnDefinitions="*,Auto,Auto" ColumnSpacing="6">
-                    <Grid Grid.Column="0">
-                      <Button Classes="soft compact"
-                              HorizontalAlignment="Stretch"
-                              IsVisible="{Binding !IsActive}"
-                              Command="{Binding $parent[UserControl].((vm:MainWindowViewModel)DataContext).Modpacks.PlayBuildCommand}"
-                              CommandParameter="{Binding}"
-                              AutomationProperties.Name="Играть в эту сборку">
-                        <StackPanel Orientation="Horizontal" Spacing="6">
-                          <Path Classes="icon small solid" Data="{StaticResource IconPlay}"
-                                Fill="{DynamicResource AccentBrush}" />
-                          <TextBlock Text="Играть" VerticalAlignment="Center" />
-                        </StackPanel>
-                      </Button>
-                      <Button Classes="accent compact"
-                              HorizontalAlignment="Stretch"
-                              IsVisible="{Binding IsActive}"
-                              Command="{Binding $parent[UserControl].((vm:MainWindowViewModel)DataContext).Modpacks.PlayBuildCommand}"
-                              CommandParameter="{Binding}"
-                              AutomationProperties.Name="Играть в активную сборку">
-                        <StackPanel Orientation="Horizontal" Spacing="6">
-                          <Path Classes="icon small solid" Data="{StaticResource IconPlay}"
-                                Fill="{DynamicResource TextOnAccentBrush}" />
-                          <TextBlock Text="Играть" VerticalAlignment="Center" />
-                        </StackPanel>
-                      </Button>
-                    </Grid>
-                    <Button Grid.Column="1" Classes="ghost compact" Content="Папка"
+                  <StackPanel Orientation="Horizontal" Spacing="8">
+                    <Button Classes="accent compact" MinHeight="34" Padding="14,0"
+                            Command="{Binding $parent[UserControl].((vm:MainWindowViewModel)DataContext).Modpacks.PlayBuildCommand}"
+                            CommandParameter="{Binding}"
+                            AutomationProperties.Name="Играть в эту сборку">
+                      <StackPanel Orientation="Horizontal" Spacing="7">
+                        <Path Classes="icon small solid" Data="{StaticResource IconPlay}" />
+                        <TextBlock Text="Играть" VerticalAlignment="Center" />
+                      </StackPanel>
+                    </Button>
+                    <Button Classes="outlined compact" MinHeight="34" Content="Папка"
                             Command="{Binding $parent[UserControl].((vm:MainWindowViewModel)DataContext).Modpacks.OpenFolderCommand}"
                             CommandParameter="{Binding}"
                             AutomationProperties.Name="Открыть папку сборки" />
-                    <Button Grid.Column="2" Classes="danger compact" Content="Удалить"
-                            Command="{Binding $parent[UserControl].((vm:MainWindowViewModel)DataContext).Modpacks.DeleteBuildCommand}"
-                            CommandParameter="{Binding}"
-                            AutomationProperties.Name="Удалить сборку" />
-                  </Grid>
+                  </StackPanel>
                 </StackPanel>
               </controls:SelectableCard>
             </DataTemplate>
           </ItemsControl.ItemTemplate>
         </ItemsControl>
       </StackPanel>
-
-      <!-- Account and RAM: the two launch prerequisites. -->
-      <Grid ColumnDefinitions="3*,2*" ColumnSpacing="12">
-        <Border Grid.Column="0" Classes="card">
-          <StackPanel Spacing="9">
-            <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8">
-              <TextBlock Grid.Column="0" Classes="section" Text="АККАУНТ" VerticalAlignment="Center" />
-              <Button Grid.Column="1" Classes="ghost compact" Content="Управление"
-                      Command="{Binding OpenAccountsCommand}"
-                      ToolTip.Tip="Аккаунты, Ely.by и офлайн-вход"
-                      AutomationProperties.Name="Открыть окно аккаунтов" />
-            </Grid>
-
-            <Grid ColumnDefinitions="Auto,*" ColumnSpacing="9">
-              <Border Grid.Column="0" Classes="avatarBox" Width="34" Height="34"
-                      CornerRadius="{DynamicResource RadiusMedium}">
-                <Panel>
-                  <Image Stretch="UniformToFill" RenderOptions.BitmapInterpolationMode="None"
-                         Source="avares://MineLauncher/Resources/icon-grass.png"
-                         IsVisible="{Binding AccountAvatar, Converter={x:Static ObjectConverters.IsNull}}" />
-                  <Image Stretch="UniformToFill" RenderOptions.BitmapInterpolationMode="None"
-                         Source="{Binding AccountAvatar}" />
-                </Panel>
-              </Border>
-              <StackPanel Grid.Column="1" Spacing="1" VerticalAlignment="Center" ClipToBounds="True">
-                <TextBlock Text="{Binding SelectedAccount.Account.Username, FallbackValue='Нет аккаунта'}"
-                           FontWeight="SemiBold" FontSize="12"
-                           TextWrapping="NoWrap" TextTrimming="CharacterEllipsis" MaxLines="1" />
-                <TextBlock Classes="hint" Text="{Binding SelectedAccount.AccountSubtitle, FallbackValue='Добавить аккаунт'}"
-                           TextWrapping="NoWrap" TextTrimming="CharacterEllipsis" MaxLines="1" />
-              </StackPanel>
-            </Grid>
-
-            <Border Classes="notice" IsVisible="{Binding ActiveAccountRequiresRelogin}" Padding="7,5">
-              <TextBlock Text="{Binding ReloginMessage}" Classes="warning" FontSize="{DynamicResource FontSizeSm}" />
-            </Border>
-          </StackPanel>
-        </Border>
-
-        <Border Grid.Column="1" Classes="card">
-          <StackPanel Spacing="9">
-            <TextBlock Classes="section" Text="ПАМЯТЬ" />
-            <NumericUpDown Value="{Binding MaxRamMb}"
-                           Minimum="1024"
-                           Maximum="32768"
-                           Increment="512"
-                           FormatString="0"
-                           AutomationProperties.Name="Оперативная память в мегабайтах"
-                           IsEnabled="{Binding !IsBusy}" />
-            <TextBlock Classes="hint"
-                       Text="1024–32768 МБ, шаг 512. У сборки может быть свой объём памяти." />
-          </StackPanel>
-        </Border>
-      </Grid>
     </StackPanel>
   </ScrollViewer>
 </UserControl>

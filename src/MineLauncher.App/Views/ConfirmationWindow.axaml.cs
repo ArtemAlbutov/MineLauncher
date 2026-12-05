@@ -15,7 +15,7 @@ public partial class ConfirmationWindow : Window
     public ConfirmationWindow()
     {
         InitializeComponent();
-        Opened += (_, _) => WindowChrome.ApplyDarkTitleBar(this);
+        Opened += (_, _) => WindowChrome.Attach(this);
     }
 
     /// <summary>Esc closes the dialog with "no".</summary>

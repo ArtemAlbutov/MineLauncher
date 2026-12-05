@@ -4,6 +4,7 @@ using Avalonia.Controls.ApplicationLifetimes;
 using Avalonia.Markup.Xaml;
 using Avalonia.Threading;
 using Microsoft.Extensions.DependencyInjection;
+using MineLauncher.App.Services;
 using MineLauncher.App.Views;
 
 namespace MineLauncher.App;
@@ -23,6 +24,10 @@ public partial class App : Application
         {
             // The main window uses the UI thread; view models built off it would break bindings.
             var services = Program.Host!.Services;
+
+            // Palette and accent before the first window paints: a stored light theme must never flash dark.
+            services.GetRequiredService<ThemeService>().ApplySaved();
+
             Window window = Dispatcher.UIThread.Invoke<Window>(() =>
                 services.GetRequiredService<MainWindow>());
 

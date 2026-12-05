@@ -13,7 +13,7 @@
 
   <Grid RowDefinitions="Auto,*,Auto" Margin="20,18,20,16">
     <StackPanel Grid.Row="0" Spacing="4">
-      <TextBlock Classes="section" Text="ИСТОРИЯ ИЗМЕНЕНИЙ" />
+      <TextBlock Classes="label" Text="ИСТОРИЯ ИЗМЕНЕНИЙ" />
       <TextBlock Classes="h2" Text="Что нового" />
       <TextBlock Classes="caption" Text="Что менялось в MineLauncher — от свежей версии к первой." />
     </StackPanel>
@@ -23,12 +23,12 @@
       <ItemsControl ItemsSource="{Binding Entries}">
         <ItemsControl.ItemTemplate>
           <DataTemplate x:DataType="vm:WhatsNewEntryViewModel">
-            <Border Classes="card" Margin="0,0,0,10" Padding="12">
+            <Border Classes="m3card" Margin="0,0,0,10" Padding="12">
               <StackPanel Spacing="12">
                 <Grid ColumnDefinitions="*,Auto" ColumnSpacing="10">
                   <TextBlock Grid.Column="0" Classes="h3" Text="{Binding Title}"
                              TextTrimming="CharacterEllipsis" MaxLines="1" />
-                  <Border Grid.Column="1" Classes="badge" IsVisible="{Binding IsCurrent}"
+                  <Border Grid.Column="1" Classes="m3chip" IsVisible="{Binding IsCurrent}"
                           Background="{DynamicResource AccentSubtleBrush}">
                     <TextBlock Text="Текущая" Classes="caption"
                                Foreground="{DynamicResource AccentBrush}" />
@@ -48,7 +48,7 @@
                   <ItemsControl.ItemTemplate>
                     <DataTemplate x:DataType="vm:WhatsNewSectionViewModel">
                       <StackPanel Spacing="6" Margin="0,0,0,12">
-                        <TextBlock Classes="section" Text="{Binding Heading}" />
+                        <TextBlock Classes="label" Text="{Binding Heading}" />
                         <ItemsControl ItemsSource="{Binding Items}">
                           <ItemsControl.ItemTemplate>
                             <DataTemplate x:DataType="x:String">
@@ -70,7 +70,7 @@
       </ItemsControl>
     </ScrollViewer>
 
-    <Button Grid.Row="2" Classes="accent" Content="Понятно"
+    <Button Grid.Row="2" Classes="accent m3pill" Content="Понятно"
             IsDefault="True"
             HorizontalAlignment="Right"
             Click="OnCloseClick"

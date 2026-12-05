@@ -14,7 +14,7 @@
   <Grid RowDefinitions="Auto,Auto,Auto" Margin="20">
     <!-- Header -->
     <StackPanel Grid.Row="0" Spacing="3">
-      <TextBlock Classes="section" Text="СОЗДАНИЕ СБОРКИ" />
+      <TextBlock Classes="label" Text="СОЗДАНИЕ СБОРКИ" />
       <TextBlock Classes="pageTitle" Text="Новая сборка" />
       <TextBlock Classes="caption" Text="Версия Minecraft, загрузчик и, при желании, свой объём памяти." />
     </StackPanel>
@@ -47,7 +47,7 @@
         </Grid>
 
         <!-- The manifest could not be read: a short error box instead of the version dropdown. -->
-        <Border Classes="panel" IsVisible="{Binding McVersionListFailed}" Padding="14"
+        <Border Classes="m3panel" IsVisible="{Binding McVersionListFailed}" Padding="14"
                 BorderBrush="{DynamicResource ErrorBrush}">
           <Grid ColumnDefinitions="*,Auto" ColumnSpacing="12">
             <StackPanel Grid.Column="0" Spacing="2" VerticalAlignment="Center">
@@ -55,7 +55,7 @@
               <TextBlock Classes="caption" TextWrapping="Wrap"
                          Text="Не удалось загрузить версии. Проверьте подключение к интернету." />
             </StackPanel>
-            <Button Grid.Column="1" Classes="ghost compact"
+            <Button Grid.Column="1" Classes="m3text compact"
                     Content="Повторить"
                     VerticalAlignment="Center"
                     Command="{Binding RetryVersionsCommand}"
@@ -72,7 +72,7 @@
                     AutomationProperties.Name="Версия загрузчика" />
         </StackPanel>
 
-        <Border Classes="panel">
+        <Border Classes="m3panel">
           <StackPanel Spacing="10">
             <CheckBox Content="Свой объём памяти для этой сборки"
                       IsChecked="{Binding UseCustomRam}"
@@ -99,9 +99,9 @@
     <Border Grid.Row="2" BorderBrush="{DynamicResource BorderBrush}" BorderThickness="0,1,0,0"
             Padding="0,14,0,0">
       <Grid ColumnDefinitions="*,Auto,Auto" ColumnSpacing="8">
-        <Button Grid.Column="1" Classes="ghost" Content="Отмена" Click="OnCancelClick"
+        <Button Grid.Column="1" Classes="outlined m3pill" Content="Отмена" Click="OnCancelClick"
                 AutomationProperties.Name="Отменить создание сборки" />
-        <Button Grid.Column="2" Classes="accent" Content="Создать"
+        <Button Grid.Column="2" Classes="accent m3pill" Content="Создать"
                 IsDefault="True"
                 Command="{Binding CreateCommand}"
                 AutomationProperties.Name="Создать сборку" />

@@ -1,12 +1,12 @@
-﻿<Project>
+<Project>
   <PropertyGroup>
     <!--
       Единственный источник версии: его читают App и Core, из него выводится User-Agent (LauncherVersion),
       и из него же берёт номер build_release.ps1. Поднимать версию только здесь.
     -->
-    <Version>1.11.5</Version>
-    <AssemblyVersion>1.11.5.0</AssemblyVersion>
-    <FileVersion>1.11.5.0</FileVersion>
+    <Version>1.12.0</Version>
+    <AssemblyVersion>1.12.0.0</AssemblyVersion>
+    <FileVersion>1.12.0.0</FileVersion>
 
     <Nullable>enable</Nullable>
     <ImplicitUsings>enable</ImplicitUsings>

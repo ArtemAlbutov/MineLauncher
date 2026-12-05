@@ -1,5 +1,6 @@
 using System.Collections.ObjectModel;
 using System.Diagnostics;
+using Avalonia.Media.Imaging;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using CmlLib.Core.Installers;
@@ -70,6 +71,9 @@ public partial class ModpacksViewModel : ObservableObject
         _logger = logger ?? NullLogger<ModpacksViewModel>.Instance;
         _modpacksRoot = ModpackPaths.GetRootDirectory();
 
+        // The app bar filter must survive a refresh that rebuilds the build list.
+        Modpacks.CollectionChanged += (_, _) => ApplyBuildFilter();
+
         RefreshAsync(CancellationToken.None).SafeFireAndForget(ex => Status = $"Ошибка: {ex.Message}");
     }
 
@@ -101,6 +105,38 @@ public partial class ModpacksViewModel : ObservableObject
 
     /// <summary>All builds and imported packs, shown as cards on the launch screen.</summary>
     public ObservableCollection<ModpackItemViewModel> LaunchCards => Modpacks;
+
+    /// <summary>Cards left after the app bar search; the launch screen shows this list.</summary>
+    public ObservableCollection<ModpackItemViewModel> FilteredLaunchCards { get; } = new();
+
+    /// <summary>Live filter typed into the app bar: matches the build name and its meta line.</summary>
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(HasBuildFilter))]
+    private string _buildFilter = string.Empty;
+
+    public bool HasBuildFilter => !string.IsNullOrWhiteSpace(BuildFilter);
+
+    public bool HasFilteredBuilds => FilteredLaunchCards.Count > 0;
+
+    partial void OnBuildFilterChanged(string value) => ApplyBuildFilter();
+
+    private void ApplyBuildFilter()
+    {
+        var query = BuildFilter.Trim();
+
+        FilteredLaunchCards.Clear();
+        foreach (var item in Modpacks)
+        {
+            if (query.Length == 0 ||
+                item.Name.Contains(query, StringComparison.OrdinalIgnoreCase) ||
+                item.Summary.Contains(query, StringComparison.OrdinalIgnoreCase))
+            {
+                FilteredLaunchCards.Add(item);
+            }
+        }
+
+        OnPropertyChanged(nameof(HasFilteredBuilds));
+    }
 
     public bool HasAnyBuilds => Modpacks.Count > 0;
 
@@ -1221,6 +1257,64 @@ public partial class ModpacksViewModel : ObservableObject
         catch (Exception ex) when (ex is IOException or System.ComponentModel.Win32Exception)
         {
             Status = $"Не удалось открыть папку: {ex.Message}";
+        }
+    }
+
+    /// <summary>Own cover for a build: the picture is copied into the build folder and wins over the Modrinth icon.</summary>
+    [RelayCommand]
+    private async Task ChangeCoverAsync(ModpackItemViewModel? item)
+    {
+        item ??= SelectedModpack;
+        if (item is null)
+            return;
+
+        var source = await _filePicker.PickBuildCoverAsync().ConfigureAwait(true);
+        if (string.IsNullOrWhiteSpace(source))
+            return;
+
+        var dir = ModpackPaths.GetFolder(_modpacksRoot, item.Manifest);
+        if (!Directory.Exists(dir))
+        {
+            Status = "Папка модпака не найдена";
+            return;
+        }
+
+        try
+        {
+            using var bitmap = new Bitmap(source);
+            bitmap.Save(Path.Combine(dir, ModpackItemViewModel.CoverFileName));
+            item.ReloadIcon();
+            Status = "Обложка сборки обновлена";
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or ArgumentException)
+        {
+            _logger.LogWarning(ex, "Не удалось поставить обложку сборки");
+            Status = $"Не удалось поставить обложку: {ex.Message}";
+        }
+    }
+
+    /// <summary>Drops the own cover so the Modrinth or loader artwork shows again.</summary>
+    [RelayCommand]
+    private void ResetCover(ModpackItemViewModel? item)
+    {
+        item ??= SelectedModpack;
+        if (item is null)
+            return;
+
+        var dir = ModpackPaths.GetFolder(_modpacksRoot, item.Manifest);
+        var target = Path.Combine(dir, ModpackItemViewModel.CoverFileName);
+
+        try
+        {
+            if (File.Exists(target))
+                File.Delete(target);
+
+            item.ReloadIcon();
+            Status = "Обложка сброшена";
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+        {
+            Status = $"Не удалось сбросить обложку: {ex.Message}";
         }
     }
 
