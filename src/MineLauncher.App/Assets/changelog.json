@@ -1,6 +1,28 @@
 {
   "entries": [
     {
+      "version": "1.11.4",
+      "title": "MineLauncher 1.11.4",
+      "image": "avares://MineLauncher/Assets/whatsnew-1.11.4.png",
+      "sections": [
+        {
+          "heading": "НОВОЕ",
+          "items": [
+            "Вход через Ely.by снова работает в установленной версии",
+            "Setup.exe и портативная сборка снова публикуются в релизе"
+          ]
+        },
+        {
+          "heading": "УЛУЧШЕНО",
+          "items": [
+            "Каталог: поиск и фильтры стабильнее при переключении вкладок и подгрузке страниц",
+            "Крупные моды и модпаки больше не обрываются на медленном соединении",
+            "OAuth-callback Ely.by отклоняет подменённый state"
+          ]
+        }
+      ]
+    },
+    {
       "version": "1.11.2",
       "title": "MineLauncher 1.11.2",
       "image": "avares://MineLauncher/Assets/whatsnew-1.11.2.png",

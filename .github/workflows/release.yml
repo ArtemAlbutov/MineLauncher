@@ -121,9 +121,17 @@ jobs:
         run: |
           $ErrorActionPreference = "Stop"
           $version = "${{ steps.version.outputs.value }}"
-          $manifests = @('RELEASES', 'releases.win.json', 'assets.win.json')
+          # vpk names the installer/portable without the version, so they must be listed explicitly;
+          # otherwise a release ships only the .nupkg and manifests and has nothing to install from.
+          $fixed = @(
+              'RELEASES',
+              'releases.win.json',
+              'assets.win.json',
+              'MineLauncher-win-Setup.exe',
+              'MineLauncher-win-Portable.zip'
+          )
           $files = @(Get-ChildItem ./releases -File |
-              Where-Object { $manifests -contains $_.Name -or $_.Name.Contains("-$version") } |
+              Where-Object { $fixed -contains $_.Name -or $_.Name.Contains("-$version") } |
               Select-Object -ExpandProperty FullName)
           if ($files.Count -eq 0) {
               throw "No release assets for $version in ./releases"
