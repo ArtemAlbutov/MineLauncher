@@ -1,6 +1,20 @@
 {
   "entries": [
     {
+      "version": "1.11.5",
+      "title": "MineLauncher 1.11.5",
+      "image": "avares://MineLauncher/Assets/whatsnew-1.11.5.png",
+      "sections": [
+        {
+          "heading": "ОБНОВЛЕНИЯ",
+          "items": [
+            "Дельта-обновления: обновление с 1.11.4 занимает около 100 КБ вместо 50 МБ",
+            "Setup.exe остаётся полным установщиком; дельта используется только при обновлении уже установленного лаунчера"
+          ]
+        }
+      ]
+    },
+    {
       "version": "1.11.4",
       "title": "MineLauncher 1.11.4",
       "image": "avares://MineLauncher/Assets/whatsnew-1.11.4.png",

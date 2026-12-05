@@ -105,6 +105,34 @@ jobs:
       - name: Install vpk
         run: dotnet tool install --global vpk
 
+      # vpk builds a delta only when the previous package sits in --outputDir. The live feed is the source
+      # of truth for the version users actually have, so the delta is cut from it.
+      - name: Fetch previous release for delta
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = "Stop"
+          New-Item -ItemType Directory -Force -Path ./releases | Out-Null
+          $version = "${{ steps.version.outputs.value }}"
+          $feed = "https://artemalbutov.github.io/MineLauncher/feed/releases.win.json"
+          try {
+              $manifest = Invoke-RestMethod -Uri $feed -Headers @{ 'User-Agent' = 'MineLauncher-CI' } -TimeoutSec 60
+          } catch {
+              Write-Host "Update feed is unavailable; building a full package without a delta. $_"
+              exit 0
+          }
+          $previous = $manifest.Assets |
+              Where-Object { $_.Type -eq 'Full' -and $_.Version -ne $version } |
+              Sort-Object { [version]$_.Version } -Descending |
+              Select-Object -First 1
+          if (-not $previous) {
+              Write-Host "No previous full package; building without a delta."
+              exit 0
+          }
+          $url = "https://artemalbutov.github.io/MineLauncher/feed/$($previous.FileName)"
+          Write-Host "Downloading $($previous.FileName) for delta $($previous.Version) -> $version..."
+          Invoke-WebRequest -Uri $url -OutFile (Join-Path ./releases $previous.FileName) -UseBasicParsing -TimeoutSec 600
+          Get-ChildItem ./releases -File | Select-Object Name, Length
+
       - name: Pack with Velopack
         shell: pwsh
         run: >
@@ -114,6 +142,16 @@ jobs:
           --mainExe MineLauncher.exe
           --outputDir ./releases
           --channel win
+
+      - name: Report delta
+        shell: pwsh
+        run: |
+          $delta = Get-ChildItem ./releases -Filter '*-delta.nupkg' -File -ErrorAction SilentlyContinue
+          if ($delta) {
+              $delta | ForEach-Object { Write-Host "Delta: $($_.Name) ($([math]::Round($_.Length / 1KB, 1)) KB)" }
+          } else {
+              Write-Host "No delta package (previous release unavailable)."
+          }
 
       - name: Collect release assets
         id: assets
