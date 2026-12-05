@@ -1,0 +1,32 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        x:Class="MineLauncher.App.Views.ConfirmationWindow"
+        Title="Подтверждение"
+        Width="480"
+        SizeToContent="Height"
+        CanResize="False"
+        Background="{DynamicResource WindowBackgroundBrush}"
+        WindowStartupLocation="CenterOwner">
+
+  <StackPanel Margin="20" Spacing="16">
+    <Grid ColumnDefinitions="Auto,*" ColumnSpacing="14">
+      <Border Grid.Column="0" Width="40" Height="40" CornerRadius="20"
+              Background="{DynamicResource WarningSoftBrush}" VerticalAlignment="Top">
+        <Path Classes="icon" Data="{StaticResource IconWarning}"
+              Width="18" Height="18" Stroke="{DynamicResource WarningBrush}"
+              HorizontalAlignment="Center" VerticalAlignment="Center" />
+      </Border>
+      <StackPanel Grid.Column="1" Spacing="5">
+        <TextBlock Classes="h2" Text="Подтверждение" />
+        <TextBlock x:Name="MessageText" Classes="secondary" TextWrapping="Wrap" />
+      </StackPanel>
+    </Grid>
+
+    <Border BorderBrush="{DynamicResource BorderBrush}" BorderThickness="0,1,0,0" Padding="0,10,0,0">
+      <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Spacing="8">
+        <Button Classes="ghost" Content="Отмена" Click="OnCancelClick" />
+        <Button Classes="accent" Content="Продолжить" IsDefault="True" Click="OnConfirmClick" />
+      </StackPanel>
+    </Border>
+  </StackPanel>
+</Window>

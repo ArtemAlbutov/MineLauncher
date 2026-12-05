@@ -1,0 +1,111 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        x:Class="MineLauncher.App.Views.CreateBuildWindow"
+        x:DataType="vm:CreateBuildViewModel"
+        xmlns:vm="using:MineLauncher.App.ViewModels"
+        Title="Создание сборки"
+        Width="580"
+        SizeToContent="Height"
+        MaxHeight="780"
+        CanResize="False"
+        Background="{DynamicResource WindowBackgroundBrush}"
+        WindowStartupLocation="CenterOwner">
+
+  <Grid RowDefinitions="Auto,Auto,Auto" Margin="20">
+    <!-- Header -->
+    <StackPanel Grid.Row="0" Spacing="3">
+      <TextBlock Classes="section" Text="СОЗДАНИЕ СБОРКИ" />
+      <TextBlock Classes="pageTitle" Text="Новая сборка" />
+      <TextBlock Classes="caption" Text="Версия Minecraft, загрузчик и, при желании, свой объём памяти." />
+    </StackPanel>
+
+    <ScrollViewer Grid.Row="1" MaxHeight="560" Margin="0,14,0,12"
+                  VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+      <StackPanel Spacing="10" Margin="0,0,4,0">
+        <StackPanel Spacing="7">
+          <TextBlock Classes="caption" Text="Название" />
+          <TextBox Text="{Binding Name}" Watermark="Моя сборка 1.20.1" MaxLength="64"
+                   AutomationProperties.Name="Название сборки" />
+        </StackPanel>
+
+        <Grid ColumnDefinitions="*,*" ColumnSpacing="12">
+          <StackPanel Grid.Column="0" Spacing="7">
+            <TextBlock Classes="caption" Text="Загрузчик" />
+            <ComboBox ItemsSource="{Binding Loaders}"
+                      SelectedItem="{Binding SelectedLoader}"
+                      HorizontalAlignment="Stretch"
+                      AutomationProperties.Name="Тип загрузчика" />
+          </StackPanel>
+          <StackPanel Grid.Column="1" Spacing="7" IsVisible="{Binding IsMcVersionRowVisible}">
+            <TextBlock Classes="caption" Text="Версия игры" />
+            <ComboBox ItemsSource="{Binding McVersions}"
+                      SelectedItem="{Binding SelectedMcVersion}"
+                      PlaceholderText="Версия Minecraft"
+                      HorizontalAlignment="Stretch"
+                      AutomationProperties.Name="Версия игры" />
+          </StackPanel>
+        </Grid>
+
+        <!-- The manifest could not be read: a short error box instead of the version dropdown. -->
+        <Border Classes="panel" IsVisible="{Binding McVersionListFailed}" Padding="14"
+                BorderBrush="{DynamicResource ErrorBrush}">
+          <Grid ColumnDefinitions="*,Auto" ColumnSpacing="12">
+            <StackPanel Grid.Column="0" Spacing="2" VerticalAlignment="Center">
+              <TextBlock Text="Ошибка загрузки версий" FontWeight="SemiBold" />
+              <TextBlock Classes="caption" TextWrapping="Wrap"
+                         Text="Не удалось загрузить версии. Проверьте подключение к интернету." />
+            </StackPanel>
+            <Button Grid.Column="1" Classes="ghost compact"
+                    Content="Повторить"
+                    VerticalAlignment="Center"
+                    Command="{Binding RetryVersionsCommand}"
+                    AutomationProperties.Name="Повторить загрузку версий" />
+          </Grid>
+        </Border>
+
+        <StackPanel Spacing="7" IsVisible="{Binding LoaderVersionVisible}">
+          <TextBlock Classes="caption" Text="Версия загрузчика" />
+          <ComboBox ItemsSource="{Binding LoaderVersions}"
+                    SelectedItem="{Binding SelectedLoaderVersion}"
+                    PlaceholderText="Версия загрузчика"
+                    HorizontalAlignment="Stretch"
+                    AutomationProperties.Name="Версия загрузчика" />
+        </StackPanel>
+
+        <Border Classes="panel">
+          <StackPanel Spacing="10">
+            <CheckBox Content="Свой объём памяти для этой сборки"
+                      IsChecked="{Binding UseCustomRam}"
+                      AutomationProperties.Name="Свой объём памяти" />
+            <NumericUpDown Value="{Binding CustomRamMb}"
+                           Minimum="1024"
+                           Maximum="32768"
+                           Increment="512"
+                           FormatString="0"
+                           IsEnabled="{Binding RamFieldEnabled}"
+                           AutomationProperties.Name="Объём памяти сборки в мегабайтах" />
+            <TextBlock Classes="caption" Text="{Binding LauncherRamHint}" />
+          </StackPanel>
+        </Border>
+
+        <ProgressBar Value="{Binding Progress}" Minimum="0" Maximum="100"
+                     IsVisible="{Binding IsCreating}" />
+
+        <TextBlock Classes="caption" Text="{Binding Status}" TextWrapping="Wrap" />
+      </StackPanel>
+    </ScrollViewer>
+
+    <!-- Footer: Enter creates, Esc closes. -->
+    <Border Grid.Row="2" BorderBrush="{DynamicResource BorderBrush}" BorderThickness="0,1,0,0"
+            Padding="0,14,0,0">
+      <Grid ColumnDefinitions="*,Auto,Auto" ColumnSpacing="8">
+        <Button Grid.Column="1" Classes="ghost" Content="Отмена" Click="OnCancelClick"
+                AutomationProperties.Name="Отменить создание сборки" />
+        <Button Grid.Column="2" Classes="accent" Content="Создать"
+                IsDefault="True"
+                Command="{Binding CreateCommand}"
+                AutomationProperties.Name="Создать сборку" />
+      </Grid>
+    </Border>
+  </Grid>
+</Window>

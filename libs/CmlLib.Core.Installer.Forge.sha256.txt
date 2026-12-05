@@ -1,0 +1,10 @@
+CmlLib.Core.Installer.Forge 2.0.0 (patched)
+
+SHA-256: D91F99A0A8A2A13C48956DC65F652D9095EC0857DB64138F31BECD62C84CE536
+
+Patch: the Forge installer's advertisement step (adfoc.us) is removed, so installing Forge no longer opens
+a browser page. The upstream source is in .tmp/forge-src and still contains that step; this DLL is the only
+artifact the build consumes. The string "adfoc" is absent from the DLL in both ASCII and UTF-16 encodings.
+
+Reproducing the build requires the patched source and a diff. Until that exists, this hash identifies the
+exact binary the launcher ships.

@@ -1,0 +1,139 @@
+name: release
+
+on:
+  push:
+    tags:
+      - "v*"
+  workflow_dispatch:
+    inputs:
+      version:
+        description: "Версия для сборки (по умолчанию — Directory.Build.props)"
+        required: false
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: "8.0.408"
+
+      # The version reaches dotnet/vpk as a command-line argument: only a strict semver is allowed,
+      # so a crafted tag can never inject extra MSBuild properties. workflow_dispatch falls back
+      # to the single source of truth in Directory.Build.props.
+      - name: Resolve version
+        id: version
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = "Stop"
+          if ("${{ github.ref_type }}" -eq "tag") {
+              $version = "${{ github.ref_name }}".TrimStart('v')
+              if ($version -notmatch '^\d+\.\d+\.\d+([-.][0-9A-Za-z.-]+)?$') {
+                  throw "Tag '${{ github.ref_name }}' is not a valid version (expected vX.Y.Z)"
+              }
+          } else {
+              $version = "${{ inputs.version }}"
+              if (-not $version) {
+                  $props = [xml](Get-Content Directory.Build.props -Raw)
+                  $version = @($props.Project.PropertyGroup.Version | Where-Object { $_ })[0]
+              }
+              if ($version -notmatch '^\d+\.\d+\.\d+([-.][0-9A-Za-z.-]+)?$') {
+                  throw "Version '$version' is not a valid version (expected X.Y.Z)"
+              }
+          }
+          "value=$version" | Out-File -FilePath $env:GITHUB_OUTPUT -Append
+
+          # A release is always tagged vX.Y.Z. On workflow_dispatch ref_name is the branch ("main"),
+          # and using it as a tag would create/overwrite a release named after the branch.
+          $tag = if ("${{ github.ref_type }}" -eq "tag") { "${{ github.ref_name }}" } else { "v$version" }
+          "tag=$tag" | Out-File -FilePath $env:GITHUB_OUTPUT -Append
+
+      - name: Restore
+        run: dotnet restore MineLauncher.sln
+
+      - name: Test
+        run: dotnet test MineLauncher.sln -c Release --no-restore
+
+      # Ely.by has no PKCE/public-client flow (2024 docs): the token exchange requires client_secret, so the
+      # distributed app has to carry it. It comes from a repository secret and never enters git.
+      - name: Write distribution settings
+        shell: pwsh
+        env:
+          ELY_CLIENT_SECRET: ${{ secrets.ELY_CLIENT_SECRET }}
+        run: |
+          $ErrorActionPreference = "Stop"
+          if ([string]::IsNullOrWhiteSpace($env:ELY_CLIENT_SECRET)) {
+              throw "Repository secret ELY_CLIENT_SECRET is not set: the installer would ship without Ely.by login."
+          }
+          $path = Join-Path $PWD "src/MineLauncher.App/appsettings.Release.json"
+          $json = @{ Ely = @{ ClientSecret = $env:ELY_CLIENT_SECRET } } | ConvertTo-Json
+          [IO.File]::WriteAllText($path, $json, [Text.UTF8Encoding]::new($false))
+
+      # The RID-specific graph is restored here: packages.lock.json does not support a self-contained
+      # win-x64 publish, so locked mode is deliberately not used for this step.
+      - name: Publish
+        run: >
+          dotnet publish src/MineLauncher.App/MineLauncher.App.csproj
+          -c Release -r win-x64 --self-contained
+          -p:Version=${{ steps.version.outputs.value }}
+          -p:PublishReadyToRun=false
+          -o ./publish
+
+      - name: Verify payload secrets
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = "Stop"
+          if (Test-Path ./publish/appsettings.Local.json) {
+              Remove-Item ./publish/appsettings.Local.json -Force
+              throw "appsettings.Local.json reached the release payload; the debug-only secret must not be shipped."
+          }
+          if (-not (Test-Path ./publish/appsettings.Release.json)) {
+              throw "appsettings.Release.json is missing from the payload: Ely.by login would be disabled."
+          }
+          $settings = Get-Content ./publish/appsettings.Release.json -Raw | ConvertFrom-Json
+          if ([string]::IsNullOrWhiteSpace($settings.Ely.ClientSecret)) {
+              throw "appsettings.Release.json carries an empty Ely.by ClientSecret."
+          }
+
+      - name: Install vpk
+        run: dotnet tool install --global vpk
+
+      - name: Pack with Velopack
+        shell: pwsh
+        run: >
+          vpk pack --packId MineLauncher
+          --packVersion ${{ steps.version.outputs.value }}
+          --packDir ./publish
+          --mainExe MineLauncher.exe
+          --outputDir ./releases
+          --channel win
+
+      - name: Collect release assets
+        id: assets
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = "Stop"
+          $version = "${{ steps.version.outputs.value }}"
+          $manifests = @('RELEASES', 'releases.win.json', 'assets.win.json')
+          $files = @(Get-ChildItem ./releases -File |
+              Where-Object { $manifests -contains $_.Name -or $_.Name.Contains("-$version") } |
+              Select-Object -ExpandProperty FullName)
+          if ($files.Count -eq 0) {
+              throw "No release assets for $version in ./releases"
+          }
+          "files<<EOF" | Out-File -FilePath $env:GITHUB_OUTPUT -Append
+          $files | Out-File -FilePath $env:GITHUB_OUTPUT -Append
+          "EOF" | Out-File -FilePath $env:GITHUB_OUTPUT -Append
+
+      - name: Upload release assets
+        uses: softprops/action-gh-release@v2
+        with:
+          files: ${{ steps.assets.outputs.files }}
+          tag_name: ${{ steps.version.outputs.tag }}

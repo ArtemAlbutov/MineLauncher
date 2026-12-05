@@ -1,0 +1,432 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             x:Class="MineLauncher.App.Views.ModsView"
+             x:DataType="vm:ModsCatalogViewModel"
+             xmlns:vm="using:MineLauncher.App.ViewModels"
+             xmlns:conv="using:MineLauncher.App.Converters">
+
+  <UserControl.Resources>
+    <!-- One installed-content row, shared by the "mods" and the "libraries" lists. -->
+    <DataTemplate x:Key="InstalledModTemplate" x:DataType="vm:InstalledModViewModel">
+      <Border Classes="card" Padding="10">
+        <StackPanel Spacing="6">
+          <Grid ColumnDefinitions="Auto,*" ColumnSpacing="10">
+            <Border Grid.Column="0" Width="30" Height="30" CornerRadius="8" ClipToBounds="True"
+                    Background="{DynamicResource SurfaceAltBrush}">
+              <Panel>
+                <Image Width="30" Height="30" Stretch="UniformToFill"
+                       Source="{Binding Icon}"
+                       IsVisible="{Binding Icon, Converter={x:Static ObjectConverters.IsNotNull}}" />
+                <Image Width="30" Height="30" Stretch="Uniform"
+                       RenderOptions.BitmapInterpolationMode="None"
+                       Source="avares://MineLauncher/Resources/icon-mod-placeholder.png"
+                       IsVisible="{Binding Icon, Converter={x:Static ObjectConverters.IsNull}}" />
+              </Panel>
+            </Border>
+
+            <StackPanel Grid.Column="1" Spacing="2" VerticalAlignment="Center" ClipToBounds="True">
+              <!-- A Modrinth project opens its page; a local file has nothing to open. -->
+              <Button Classes="link" IsVisible="{Binding IsLinkable}"
+                      Command="{Binding $parent[UserControl].((vm:ModsCatalogViewModel)DataContext).ShowDetailsForInstalledCommand}"
+                      CommandParameter="{Binding}"
+                      AutomationProperties.Name="Открыть страницу установленного проекта">
+                <TextBlock Text="{Binding Title}" TextTrimming="CharacterEllipsis" MaxLines="1" />
+              </Button>
+              <TextBlock Text="{Binding Title}" FontWeight="SemiBold"
+                         Margin="0,2" IsVisible="{Binding !IsLinkable}"
+                         TextTrimming="CharacterEllipsis" MaxLines="1" />
+
+              <WrapPanel>
+                <Border Classes="badge.library" Margin="0,0,6,2" IsVisible="{Binding IsLocal}"
+                        ToolTip.Tip="{Binding LocalHint}">
+                  <TextBlock Text="{Binding LocalLabel}" Classes="caption"
+                             Foreground="{DynamicResource TextSecondaryBrush}" />
+                </Border>
+                <Border Classes="badge" Margin="0,0,6,2" IsVisible="{Binding HasUpdate}">
+                  <TextBlock Text="{Binding UpdateLabel}" Classes="caption"
+                             Foreground="{DynamicResource AccentBrush}" />
+                </Border>
+              </WrapPanel>
+
+              <TextBlock Text="{Binding DependencyLabel}" Classes="caption"
+                         IsVisible="{Binding IsLibrary}"
+                         TextTrimming="CharacterEllipsis" MaxLines="1" />
+              <TextBlock Text="{Binding FileName}" Classes="caption mono"
+                         TextTrimming="CharacterEllipsis" MaxLines="1" />
+            </StackPanel>
+          </Grid>
+
+          <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8">
+            <TextBlock Grid.Column="0" Classes="caption" Text="{Binding InstalledAt}"
+                       VerticalAlignment="Center" TextTrimming="CharacterEllipsis" MaxLines="1" />
+            <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="6">
+              <Button Classes="soft compact" Content="Обновить"
+                      IsVisible="{Binding HasUpdate}"
+                      Command="{Binding $parent[UserControl].((vm:ModsCatalogViewModel)DataContext).UpdateModCommand}"
+                      CommandParameter="{Binding}"
+                      ToolTip.Tip="Заменить файл новой версией"
+                      AutomationProperties.Name="Обновить мод" />
+              <Button Classes="danger compact" Content="Удалить"
+                      Command="{Binding $parent[UserControl].((vm:ModsCatalogViewModel)DataContext).UninstallModCommand}"
+                      CommandParameter="{Binding}"
+                      AutomationProperties.Name="Удалить из сборки" />
+            </StackPanel>
+          </Grid>
+
+          <TextBlock Text="{Binding FileState}" Classes="warning" IsVisible="{Binding !FileExists}" />
+        </StackPanel>
+      </Border>
+    </DataTemplate>
+  </UserControl.Resources>
+
+  <!-- ClipToBounds: cards must not paint outside the screen when their text is wider than the column. -->
+  <Grid RowDefinitions="Auto,Auto,*" RowSpacing="10" ClipToBounds="True">
+    <!-- Header + content type switcher -->
+    <Grid Grid.Row="0" ColumnDefinitions="*,Auto" ColumnSpacing="16">
+      <StackPanel Grid.Column="0" Spacing="3">
+        <TextBlock Classes="pageTitle" Text="Каталог" />
+        <TextBlock Classes="secondary" Text="{Binding ModpackLabel}"
+                   TextTrimming="CharacterEllipsis" MaxLines="1" />
+      </StackPanel>
+
+      <!-- Modrinth project_type: mods / resource packs / shaders -->
+      <Border Grid.Column="1" Classes="segmented" VerticalAlignment="Center"
+              IsVisible="{Binding CanInstall}">
+        <ItemsControl ItemsSource="{Binding CatalogTypes}" AutomationProperties.Name="Тип контента">
+          <ItemsControl.ItemsPanel>
+            <ItemsPanelTemplate>
+              <StackPanel Orientation="Horizontal" Spacing="2" />
+            </ItemsPanelTemplate>
+          </ItemsControl.ItemsPanel>
+          <ItemsControl.ItemTemplate>
+            <DataTemplate x:DataType="vm:CatalogTypeOption">
+              <RadioButton Classes="seg"
+                           GroupName="CatalogType"
+                           Content="{Binding Label}"
+                           IsChecked="{Binding IsSelected, Mode=TwoWay}"
+                           AutomationProperties.Name="{Binding Label}" />
+            </DataTemplate>
+          </ItemsControl.ItemTemplate>
+        </ItemsControl>
+      </Border>
+    </Grid>
+
+    <!-- No build selected: explain where content goes and send the user to the builds. -->
+    <Border Grid.Row="1" Classes="emptyState" IsVisible="{Binding ShowNoBuildHint}" Padding="32">
+      <StackPanel Spacing="12" HorizontalAlignment="Center" VerticalAlignment="Center">
+        <Border Width="52" Height="52" CornerRadius="26" Background="{DynamicResource AccentSubtleBrush}"
+                HorizontalAlignment="Center">
+          <Path Classes="icon accent" Data="{StaticResource IconPackage}"
+                Width="24" Height="24" HorizontalAlignment="Center" />
+        </Border>
+        <TextBlock Classes="emptyTitle" Text="Сначала выберите сборку" />
+        <TextBlock Classes="emptyHint"
+                   Text="Контент устанавливается в папку сборки, поэтому поиск идёт под её версию Minecraft и загрузчик." />
+        <Button Classes="accent"
+                Content="Перейти к сборкам"
+                HorizontalAlignment="Center"
+                Command="{Binding $parent[ContentControl].((vm:MainWindowViewModel)DataContext).NavigateCommand}"
+                CommandParameter="launch"
+                AutomationProperties.Name="Перейти к списку сборок" />
+      </StackPanel>
+    </Border>
+
+    <!-- Search toolbar -->
+    <Border Grid.Row="1" Classes="card" Padding="10" IsVisible="{Binding CanInstall}">
+      <StackPanel Spacing="8">
+        <Grid ColumnDefinitions="*,150,150,Auto" ColumnSpacing="8">
+          <!-- Search field: magnifier, borderless box and clear button in one frame. -->
+          <Border Grid.Column="0" Classes="searchBox" MinHeight="34">
+            <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="8" Margin="10,0">
+              <Path Grid.Column="0" Classes="icon" Data="{StaticResource IconSearch}" />
+              <TextBox Grid.Column="1"
+                       Classes="search"
+                       Text="{Binding Query}"
+                       Watermark="{Binding SearchWatermark}"
+                       AutomationProperties.Name="Поиск в каталоге Modrinth" />
+              <Button Grid.Column="2"
+                      Classes="icon"
+                      IsVisible="{Binding HasQuery}"
+                      Command="{Binding ClearQueryCommand}"
+                      ToolTip.Tip="Очистить поиск"
+                      AutomationProperties.Name="Очистить строку поиска">
+                <Path Classes="icon small" Data="{StaticResource IconClose}" />
+              </Button>
+            </Grid>
+          </Border>
+
+          <ComboBox Grid.Column="1"
+                    ItemsSource="{Binding Categories}"
+                    SelectedItem="{Binding SelectedCategory}"
+                    HorizontalAlignment="Stretch"
+                    AutomationProperties.Name="Категория" />
+          <ComboBox Grid.Column="2"
+                    ItemsSource="{Binding SortOptions}"
+                    SelectedItem="{Binding SelectedSort}"
+                    HorizontalAlignment="Stretch"
+                    AutomationProperties.Name="Сортировка результатов" />
+          <Button Grid.Column="3"
+                  Classes="accent"
+                  Content="Найти"
+                  Command="{Binding SearchCommand}"
+                  AutomationProperties.Name="Найти в каталоге" />
+        </Grid>
+
+        <ProgressBar Value="{Binding Progress}" Minimum="0" Maximum="100"
+                     IsVisible="{Binding IsBusy}" />
+
+        <Grid ColumnDefinitions="*,Auto,Auto" ColumnSpacing="10">
+          <TextBlock Grid.Column="0" Classes="caption" Text="{Binding Status}"
+                     TextTrimming="CharacterEllipsis" VerticalAlignment="Center" />
+          <!-- Files dropped into the folder by hand: Modrinth lookup by SHA-1, local entries otherwise. -->
+          <Button Grid.Column="1"
+                  Classes="ghost compact"
+                  Content="{Binding ScanButtonLabel}"
+                  Command="{Binding ScanLocalContentCommand}"
+                  ToolTip.Tip="Найти файлы, скопированные в папку сборки вручную, и добавить их в список"
+                  AutomationProperties.Name="Обновить список из папки сборки" />
+          <Button Grid.Column="2"
+                  Classes="ghost compact"
+                  Content="{Binding SelectedFolderName, StringFormat='Открыть {0}'}"
+                  Command="{Binding OpenContentFolderCommand}"
+                  ToolTip.Tip="Открыть папку выбранной сборки в Проводнике"
+                  AutomationProperties.Name="Открыть папку с установленным контентом" />
+        </Grid>
+      </StackPanel>
+    </Border>
+
+    <!--
+      Results on the left (a virtualized ListBox: the catalog can be thousands of cards),
+      installed content on the right. Each side owns its scrollbar.
+    -->
+    <Grid Grid.Row="2" ColumnDefinitions="1.6*,Auto,*" MinWidth="0" ClipToBounds="True"
+          IsVisible="{Binding CanInstall}">
+      <Grid Grid.Column="0" RowDefinitions="*,Auto" RowSpacing="10" MinWidth="0">
+        <Grid Grid.Row="0">
+          <ListBox Classes="plain"
+                   ItemsSource="{Binding Results}"
+                   IsVisible="{Binding HasResults}"
+                   ScrollViewer.VerticalScrollBarVisibility="Auto"
+                   ScrollViewer.HorizontalScrollBarVisibility="Disabled"
+                   AutomationProperties.Name="Результаты поиска в каталоге">
+            <ListBox.ItemTemplate>
+              <DataTemplate x:DataType="vm:ModCardViewModel">
+                <Border Classes="card hoverable" Padding="10">
+                  <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="10">
+                    <Border Grid.Column="0" Width="44" Height="44" CornerRadius="10"
+                            Background="{DynamicResource SurfaceAltBrush}" ClipToBounds="True"
+                            VerticalAlignment="Top">
+                      <Panel>
+                        <Image Width="44" Height="44" Stretch="UniformToFill"
+                               RenderOptions.BitmapInterpolationMode="MediumQuality"
+                               Source="{Binding Icon}"
+                               IsVisible="{Binding Icon, Converter={x:Static ObjectConverters.IsNotNull}}" />
+                        <!-- Placeholder: shown while the icon loads and for projects without one. -->
+                        <Image Width="52" Height="52" Stretch="Uniform"
+                               RenderOptions.BitmapInterpolationMode="None"
+                               Source="avares://MineLauncher/Resources/icon-mod-placeholder.png"
+                               IsVisible="{Binding Icon, Converter={x:Static ObjectConverters.IsNull}}" />
+                      </Panel>
+                    </Border>
+
+                    <StackPanel Grid.Column="1" Spacing="4" ClipToBounds="True" VerticalAlignment="Center">
+                      <Button Classes="link"
+                              Command="{Binding $parent[UserControl].((vm:ModsCatalogViewModel)DataContext).ShowDetailsCommand}"
+                              CommandParameter="{Binding}"
+                              AutomationProperties.Name="Открыть страницу проекта">
+                        <TextBlock Text="{Binding Title}" TextTrimming="CharacterEllipsis" MaxLines="1" />
+                      </Button>
+                      <TextBlock Text="{Binding Description}" Classes="secondary" MaxLines="2"
+                                 TextTrimming="CharacterEllipsis" />
+                      <TextBlock Text="{Binding Downloads}" Classes="caption" />
+                    </StackPanel>
+
+                    <StackPanel Grid.Column="2" Spacing="6" VerticalAlignment="Center" MinWidth="110">
+                      <Border Classes="badge" HorizontalAlignment="Right" IsVisible="{Binding IsInstalledOrLocal}">
+                        <TextBlock Text="Установлен" Classes="caption" Foreground="{DynamicResource SuccessBrush}" />
+                      </Border>
+                      <!-- Always available: an installed project is downloaded again over its old file. -->
+                      <Button Classes="accent compact"
+                              Content="{Binding InstallButtonLabel}"
+                              HorizontalAlignment="Stretch"
+                              Command="{Binding $parent[UserControl].((vm:ModsCatalogViewModel)DataContext).InstallModCommand}"
+                              CommandParameter="{Binding}"
+                              ToolTip.Tip="Переустановка скачает свежую версию и перезапишет файл в сборке"
+                              AutomationProperties.Name="Установить или переустановить в выбранную сборку" />
+                    </StackPanel>
+                  </Grid>
+                </Border>
+              </DataTemplate>
+            </ListBox.ItemTemplate>
+          </ListBox>
+
+          <!-- Skeleton while the first page is loading: the empty state would otherwise claim "nothing found". -->
+          <Border Classes="emptyState" Padding="16" IsVisible="{Binding ShowCatalogSkeleton}"
+                  VerticalAlignment="Top" AutomationProperties.Name="Загрузка каталога">
+            <StackPanel Spacing="10">
+              <Border Classes="card" Padding="10" Opacity="0.55">
+                <Grid ColumnDefinitions="44,*,110" ColumnSpacing="10">
+                  <Border Width="44" Height="44" CornerRadius="10" Background="{DynamicResource BorderBrush}" />
+                  <StackPanel Grid.Column="1" Spacing="7" VerticalAlignment="Center">
+                    <Border Height="10" Width="180" CornerRadius="4" Background="{DynamicResource BorderBrush}" HorizontalAlignment="Left" />
+                    <Border Height="8" Width="260" CornerRadius="4" Background="{DynamicResource BorderBrush}" HorizontalAlignment="Left" />
+                  </StackPanel>
+                  <Border Grid.Column="2" Height="28" CornerRadius="6" Background="{DynamicResource BorderBrush}" />
+                </Grid>
+              </Border>
+              <Border Classes="card" Padding="10" Opacity="0.55">
+                <Grid ColumnDefinitions="44,*,110" ColumnSpacing="10">
+                  <Border Width="44" Height="44" CornerRadius="10" Background="{DynamicResource BorderBrush}" />
+                  <StackPanel Grid.Column="1" Spacing="7" VerticalAlignment="Center">
+                    <Border Height="10" Width="150" CornerRadius="4" Background="{DynamicResource BorderBrush}" HorizontalAlignment="Left" />
+                    <Border Height="8" Width="230" CornerRadius="4" Background="{DynamicResource BorderBrush}" HorizontalAlignment="Left" />
+                  </StackPanel>
+                  <Border Grid.Column="2" Height="28" CornerRadius="6" Background="{DynamicResource BorderBrush}" />
+                </Grid>
+              </Border>
+              <Border Classes="card" Padding="10" Opacity="0.55">
+                <Grid ColumnDefinitions="44,*,110" ColumnSpacing="10">
+                  <Border Width="44" Height="44" CornerRadius="10" Background="{DynamicResource BorderBrush}" />
+                  <StackPanel Grid.Column="1" Spacing="7" VerticalAlignment="Center">
+                    <Border Height="10" Width="200" CornerRadius="4" Background="{DynamicResource BorderBrush}" HorizontalAlignment="Left" />
+                    <Border Height="8" Width="280" CornerRadius="4" Background="{DynamicResource BorderBrush}" HorizontalAlignment="Left" />
+                  </StackPanel>
+                  <Border Grid.Column="2" Height="28" CornerRadius="6" Background="{DynamicResource BorderBrush}" />
+                </Grid>
+              </Border>
+            </StackPanel>
+          </Border>
+
+          <!-- Results empty state -->
+          <Border Classes="emptyState" Padding="24" IsVisible="{Binding ShowCatalogEmpty}">
+            <StackPanel Spacing="8" HorizontalAlignment="Center">
+              <Path Classes="icon accent" Data="{StaticResource IconSearch}"
+                    Width="24" Height="24" HorizontalAlignment="Center" />
+              <TextBlock Classes="emptyTitle" Text="Ничего не нашлось" />
+              <TextBlock Classes="emptyHint" Text="{Binding Status}" />
+              <WrapPanel HorizontalAlignment="Center">
+                <Button Classes="accent compact" Content="Повторить поиск" Margin="0,0,8,0"
+                        Command="{Binding SearchCommand}" />
+                <Button Classes="ghost compact" Content="Сбросить запрос"
+                        Command="{Binding ClearQueryCommand}"
+                        IsVisible="{Binding HasQuery}" />
+              </WrapPanel>
+            </StackPanel>
+          </Border>
+        </Grid>
+
+        <Button Grid.Row="1" Content="Загрузить ещё"
+                HorizontalAlignment="Center"
+                IsVisible="{Binding HasMoreResults}"
+                Command="{Binding LoadMoreCommand}"
+                AutomationProperties.Name="Загрузить следующую страницу" />
+      </Grid>
+
+      <GridSplitter Grid.Column="1" Width="12" Background="Transparent"
+                    ResizeDirection="Columns"
+                    ResizeBehavior="PreviousAndNext"
+                    AutomationProperties.Name="Изменить ширину колонок" />
+
+      <Grid Grid.Column="2" RowDefinitions="Auto,*" RowSpacing="12" ClipToBounds="True" MinWidth="280">
+        <StackPanel Grid.Row="0" Spacing="10">
+          <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8">
+            <TextBlock Grid.Column="0" Classes="section" Text="{Binding InstalledColumnTitle}"
+                       TextTrimming="CharacterEllipsis" />
+            <ProgressBar Grid.Column="1" Width="80" VerticalAlignment="Center"
+                         Value="{Binding Progress}" Minimum="0" Maximum="100"
+                         IsVisible="{Binding IsScanning}" />
+          </Grid>
+
+          <!-- Search over the installed list only: the catalog on the left stays as it was. -->
+          <Border Classes="searchBox" MinHeight="34" IsVisible="{Binding CanInstall}">
+            <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="6" Margin="10,0">
+              <Path Grid.Column="0" Classes="icon small" Data="{StaticResource IconSearch}" />
+              <TextBox Grid.Column="1"
+                       Classes="search"
+                       Text="{Binding InstalledQuery}"
+                       Watermark="Поиск по установленному"
+                       AutomationProperties.Name="Поиск по установленному контенту" />
+              <Button Grid.Column="2"
+                      Classes="icon"
+                      IsVisible="{Binding HasInstalledQuery}"
+                      Command="{Binding ClearInstalledQueryCommand}"
+                      ToolTip.Tip="Очистить поиск по установленному"
+                      AutomationProperties.Name="Очистить поиск по установленному">
+                <Path Classes="icon small" Data="{StaticResource IconClose}" />
+              </Button>
+            </Grid>
+          </Border>
+
+          <!-- One update check for the whole build, then "Обновить всё" replaces the files. -->
+          <StackPanel Spacing="6" IsVisible="{Binding CanInstall}">
+            <WrapPanel>
+              <Button Classes="ghost compact" Content="Проверить обновления" Margin="0,0,8,4"
+                      Command="{Binding CheckUpdatesCommand}"
+                      ToolTip.Tip="Спросить Modrinth о новых версиях установленного контента"
+                      AutomationProperties.Name="Проверить обновления контента" />
+              <Button Classes="soft compact" Content="{Binding UpdateAllLabel}" Margin="0,0,8,4"
+                      Command="{Binding UpdateAllCommand}"
+                      IsVisible="{Binding HasUpdates}"
+                      ToolTip.Tip="Скачать новые версии и заменить старые файлы в сборке"
+                      AutomationProperties.Name="Обновить весь контент" />
+              <Border Classes="badge" Margin="0,0,0,4"
+                      IsVisible="{Binding HasUpdates}"
+                      Background="{DynamicResource AccentSubtleBrush}"
+                      ToolTip.Tip="Modrinth нашёл более новые версии установленного контента">
+                <TextBlock Text="{Binding UpdatesBadge}" Classes="caption"
+                           Foreground="{DynamicResource AccentBrush}" />
+              </Border>
+            </WrapPanel>
+            <TextBlock Classes="caption" Text="{Binding UpdatesStatus}"
+                       IsVisible="{Binding HasUpdatesStatus}"
+                       TextWrapping="Wrap" />
+          </StackPanel>
+        </StackPanel>
+
+        <Grid Grid.Row="1" ClipToBounds="True">
+          <ListBox Classes="plain"
+                   ItemsSource="{Binding VisibleInstalled}"
+                   IsVisible="{Binding HasInstalled}"
+                   Background="Transparent"
+                   BorderThickness="0"
+                   Padding="0"
+                   ScrollViewer.VerticalScrollBarVisibility="Auto"
+                   ScrollViewer.HorizontalScrollBarVisibility="Disabled">
+            <ListBox.DataTemplates>
+              <DataTemplate DataType="{x:Type vm:InstalledSectionHeader}"
+                            x:DataType="vm:InstalledSectionHeader">
+                <StackPanel Spacing="4" Margin="0,8,0,4">
+                  <Border Height="1" Background="{DynamicResource BorderBrush}" />
+                  <TextBlock Classes="section" Text="{Binding Title}" />
+                  <TextBlock Classes="caption" Text="{Binding Hint}" TextWrapping="Wrap" />
+                </StackPanel>
+              </DataTemplate>
+              <DataTemplate DataType="{x:Type vm:InstalledModViewModel}"
+                            x:DataType="vm:InstalledModViewModel">
+                <ContentControl Content="{Binding}"
+                                ContentTemplate="{StaticResource InstalledModTemplate}" />
+              </DataTemplate>
+            </ListBox.DataTemplates>
+          </ListBox>
+
+          <!-- Empty state of the right column, per tab. -->
+          <Border Classes="emptyState" IsVisible="{Binding !HasInstalled}"
+                  VerticalAlignment="Top" Padding="24">
+            <StackPanel Spacing="8" HorizontalAlignment="Center">
+              <Border Width="48" Height="48" CornerRadius="24" Background="{DynamicResource AccentSubtleBrush}"
+                      HorizontalAlignment="Center">
+                <Path Classes="icon accent" Data="{StaticResource IconPlus}"
+                      Width="22" Height="22" HorizontalAlignment="Center" />
+              </Border>
+              <TextBlock Classes="emptyTitle" Text="{Binding InstalledEmptyTitle}" />
+              <TextBlock Classes="emptyHint" Text="{Binding InstalledEmptyHint}" />
+              <Button Classes="accent compact" Content="Обновить из папки"
+                      Command="{Binding ScanLocalContentCommand}"
+                      HorizontalAlignment="Center" />
+            </StackPanel>
+          </Border>
+        </Grid>
+      </Grid>
+    </Grid>
+  </Grid>
+</UserControl>

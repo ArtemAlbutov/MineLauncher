@@ -1,0 +1,305 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:vm="using:MineLauncher.App.ViewModels"
+        xmlns:views="using:MineLauncher.App.Views"
+        x:Class="MineLauncher.App.Views.MainWindow"
+        x:DataType="vm:MainWindowViewModel"
+        Title="MineLauncher"
+        Width="1200"
+        Height="780"
+        MinWidth="1000"
+        MinHeight="640"
+        DragDrop.AllowDrop="True"
+        Background="{DynamicResource WindowBackgroundBrush}"
+        WindowStartupLocation="CenterScreen">
+
+  <Grid x:Name="ShellRoot" ColumnDefinitions="232,*" ClipToBounds="True">
+    <!-- ============ Sidebar ============ -->
+    <Border Grid.Column="0"
+            Background="{DynamicResource SidebarBrush}"
+            BorderBrush="{DynamicResource BorderBrush}" BorderThickness="0,0,1,0">
+      <Grid RowDefinitions="Auto,*,Auto">
+        <Border Grid.Row="0" Height="54" Padding="12,0"
+                BorderBrush="{DynamicResource BorderBrush}" BorderThickness="0,0,0,1">
+          <StackPanel Orientation="Horizontal" Spacing="9" VerticalAlignment="Center">
+            <Border Width="30" Height="30" CornerRadius="{DynamicResource RadiusSmall}" ClipToBounds="True"
+                    Background="{DynamicResource AccentSubtleBrush}"
+                    BorderBrush="{DynamicResource BadgeAccentBorderBrush}" BorderThickness="1">
+              <Image Width="30" Height="30" Stretch="UniformToFill"
+                     RenderOptions.BitmapInterpolationMode="None"
+                     Source="avares://MineLauncher/Resources/icon-grass.png" />
+            </Border>
+            <StackPanel VerticalAlignment="Center" Spacing="0">
+              <TextBlock Text="MineLauncher" FontSize="{DynamicResource FontSizeBody}" FontWeight="Bold" />
+              <TextBlock Classes="muted" Text="Minecraft · Modrinth" FontSize="{DynamicResource FontSizeXs}" />
+            </StackPanel>
+          </StackPanel>
+        </Border>
+
+        <!-- Navigation: glyph + label + shortcut; active row gets the accent bar. -->
+        <StackPanel Grid.Row="1" Spacing="3" Margin="10,10,10,0">
+          <Button Classes="nav" Classes.active="{Binding IsLaunchSectionActive}"
+                  Command="{Binding NavigateCommand}" CommandParameter="launch"
+                  AutomationProperties.Name="Раздел Запуск">
+            <Grid ColumnDefinitions="3,Auto,*,Auto" ColumnSpacing="9">
+              <Border Grid.Column="0" Classes="navBar" Width="3" Height="16" CornerRadius="2"
+                      Background="{DynamicResource NavAccentBarBrush}" VerticalAlignment="Center" />
+              <Path Grid.Column="1" Classes="icon" Data="{StaticResource IconPlay}" />
+              <TextBlock Grid.Column="2" Text="Запуск" VerticalAlignment="Center" />
+              <TextBlock Grid.Column="3" Classes="navShortcut" Text="1" />
+            </Grid>
+          </Button>
+
+          <Button Classes="nav" Classes.active="{Binding IsModpacksSectionActive}"
+                  Command="{Binding NavigateCommand}" CommandParameter="modpacks"
+                  AutomationProperties.Name="Раздел Модпаки">
+            <Grid ColumnDefinitions="3,Auto,*,Auto" ColumnSpacing="9">
+              <Border Grid.Column="0" Classes="navBar" Width="3" Height="16" CornerRadius="2"
+                      Background="{DynamicResource NavAccentBarBrush}" VerticalAlignment="Center" />
+              <Path Grid.Column="1" Classes="icon" Data="{StaticResource IconLayers}" />
+              <TextBlock Grid.Column="2" Text="Модпаки" VerticalAlignment="Center" />
+              <TextBlock Grid.Column="3" Classes="navShortcut" Text="2" />
+            </Grid>
+          </Button>
+
+          <Button Classes="nav" Classes.active="{Binding IsModsSectionActive}"
+                  Command="{Binding NavigateCommand}" CommandParameter="mods"
+                  AutomationProperties.Name="Раздел Каталог">
+            <Grid ColumnDefinitions="3,Auto,*,Auto" ColumnSpacing="9">
+              <Border Grid.Column="0" Classes="navBar" Width="3" Height="16" CornerRadius="2"
+                      Background="{DynamicResource NavAccentBarBrush}" VerticalAlignment="Center" />
+              <Path Grid.Column="1" Classes="icon" Data="{StaticResource IconCompass}" />
+              <TextBlock Grid.Column="2" Text="Каталог" VerticalAlignment="Center" />
+              <TextBlock Grid.Column="3" Classes="navShortcut" Text="3" />
+            </Grid>
+          </Button>
+
+          <Button Classes="nav" Classes.active="{Binding IsLogsSectionActive}"
+                  Command="{Binding NavigateCommand}" CommandParameter="logs"
+                  AutomationProperties.Name="Раздел Логи">
+            <Grid ColumnDefinitions="3,Auto,*,Auto" ColumnSpacing="9">
+              <Border Grid.Column="0" Classes="navBar" Width="3" Height="16" CornerRadius="2"
+                      Background="{DynamicResource NavAccentBarBrush}" VerticalAlignment="Center" />
+              <Path Grid.Column="1" Classes="icon" Data="{StaticResource IconTerminal}" />
+              <TextBlock Grid.Column="2" Text="Логи" VerticalAlignment="Center" />
+              <TextBlock Grid.Column="3" Classes="navShortcut" Text="4" />
+            </Grid>
+          </Button>
+
+          <Button Classes="nav" Classes.active="{Binding IsSettingsSectionActive}"
+                  Command="{Binding NavigateCommand}" CommandParameter="settings"
+                  AutomationProperties.Name="Раздел Настройки">
+            <Grid ColumnDefinitions="3,Auto,*,Auto" ColumnSpacing="9">
+              <Border Grid.Column="0" Classes="navBar" Width="3" Height="16" CornerRadius="2"
+                      Background="{DynamicResource NavAccentBarBrush}" VerticalAlignment="Center" />
+              <Path Grid.Column="1" Classes="icon" Data="{StaticResource IconSliders}" />
+              <TextBlock Grid.Column="2" Text="Настройки" VerticalAlignment="Center" />
+              <TextBlock Grid.Column="3" Classes="navShortcut" Text="5" />
+            </Grid>
+          </Button>
+        </StackPanel>
+
+        <!-- Footer: update action, changelog, version. -->
+        <StackPanel Grid.Row="2" Margin="10,8,10,9" Spacing="4">
+          <Button Classes="ghost" Padding="0" MinHeight="0" BorderThickness="0"
+                  Command="{Binding UpdateActionCommand}"
+                  HorizontalContentAlignment="Stretch"
+                  ToolTip.Tip="{Binding UpdateStatusDisplay}"
+                  AutomationProperties.Name="Проверить обновления">
+            <Border Classes="updateCard" Padding="8" HorizontalAlignment="Stretch">
+              <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="8">
+                <Border Grid.Column="0" Width="26" Height="26" CornerRadius="{DynamicResource RadiusSmall}"
+                        Background="{DynamicResource AccentSoftBrush}" VerticalAlignment="Center">
+                  <Path Classes="icon small accent" Data="{StaticResource IconDownload}"
+                        HorizontalAlignment="Center" VerticalAlignment="Center" />
+                </Border>
+                <StackPanel Grid.Column="1" Spacing="1" VerticalAlignment="Center" ClipToBounds="True">
+                  <TextBlock Text="Обновления" FontSize="{DynamicResource FontSizeSm}" FontWeight="SemiBold" />
+                  <TextBlock Classes="hint" Text="{Binding UpdateStatusDisplay}"
+                             TextTrimming="CharacterEllipsis" MaxLines="1" />
+                </StackPanel>
+                <Border Grid.Column="2" Classes="statusDot" VerticalAlignment="Center" />
+              </Grid>
+            </Border>
+          </Button>
+
+          <Button Classes="ghost" Command="{Binding ShowChangelogCommand}"
+                  HorizontalContentAlignment="Stretch"
+                  ToolTip.Tip="История изменений лаунчера"
+                  AutomationProperties.Name="Открыть историю изменений">
+            <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="8">
+              <Path Grid.Column="0" Classes="icon small muted" Data="{StaticResource IconSparkle}" />
+              <TextBlock Grid.Column="1" Text="Что нового" HorizontalAlignment="Left" VerticalAlignment="Center"
+                         FontSize="{DynamicResource FontSizeSm}" />
+              <TextBlock Grid.Column="2" Text="{Binding Version, StringFormat='v{0}'}"
+                         Classes="navShortcut" VerticalAlignment="Center" />
+            </Grid>
+          </Button>
+
+          <Grid ColumnDefinitions="*,Auto" Margin="9,5,9,0">
+            <TextBlock Grid.Column="0" Text="{Binding Version, StringFormat='v{0}'}"
+                       Classes="hint" FontFamily="Cascadia Mono, Consolas, monospace" />
+            <TextBlock Grid.Column="1" Text="Windows · x64" Classes="hint" />
+          </Grid>
+        </StackPanel>
+      </Grid>
+    </Border>
+
+    <!-- ============ Content column ============ -->
+    <Grid Grid.Column="1" RowDefinitions="54,*,30">
+      <!-- Top bar: active build, game state, skin controls and the account chip. -->
+      <Border Grid.Row="0" Padding="{DynamicResource TopBarPadding}"
+              Background="{DynamicResource TopBarBrush}"
+              BorderBrush="{DynamicResource BorderBrush}" BorderThickness="0,0,0,1">
+        <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="12">
+          <StackPanel Grid.Column="0" Orientation="Horizontal" Spacing="9" VerticalAlignment="Center">
+            <Border Classes="topBarBuild">
+              <StackPanel Orientation="Horizontal" Spacing="6">
+                <Panel Width="14" Height="14">
+                  <Path Classes="icon small accent" Data="{StaticResource IconPackage}"
+                        IsVisible="{Binding !Modpacks.ActiveBuild.HasIcon, FallbackValue=True}" />
+                  <Image Source="{Binding Modpacks.ActiveBuild.Icon}" Stretch="UniformToFill"
+                         RenderOptions.BitmapInterpolationMode="HighQuality"
+                         IsVisible="{Binding Modpacks.ActiveBuild.HasIcon}" />
+                </Panel>
+                <TextBlock Text="{Binding Modpacks.ActiveBuild.Name, FallbackValue='Нет активной сборки'}"
+                           FontSize="{DynamicResource FontSizeSm}" FontWeight="SemiBold"
+                           MaxLines="1" TextTrimming="CharacterEllipsis" />
+              </StackPanel>
+            </Border>
+            <Border Classes="statusDivider" />
+            <StackPanel Orientation="Horizontal" Spacing="5" VerticalAlignment="Center">
+              <Border Classes="statusDot" />
+              <TextBlock Text="Игра не запущена" Classes="hint" IsVisible="{Binding !IsGameRunning}" />
+              <TextBlock Text="Игра запущена" Classes="accent" FontSize="{DynamicResource FontSizeSm}"
+                         IsVisible="{Binding IsGameRunning}" />
+            </StackPanel>
+            <TextBlock Text="{Binding MaxRamMb, StringFormat='{}{0} МБ'}"
+                       Classes="hint" VerticalAlignment="Center" />
+          </StackPanel>
+
+          <StackPanel Grid.Column="2" Orientation="Horizontal" Spacing="7"
+                      VerticalAlignment="Center" HorizontalAlignment="Right">
+            <ComboBox Classes="compact" Width="94" VerticalAlignment="Center"
+                      ItemsSource="{Binding SkinVariants}"
+                      SelectedItem="{Binding SkinVariantLabel}"
+                      IsEnabled="{Binding CanChangeSkin}"
+                      ToolTip.Tip="Классический (4 px) или тонкий (3 px) вариант скина"
+                      AutomationProperties.Name="Вариант скина" />
+            <Button Classes="ghost compact"
+                    Command="{Binding ChangeSkinCommand}"
+                    ToolTip.Tip="{Binding SkinHint}"
+                    AutomationProperties.Name="Сменить скин активного аккаунта">
+              <StackPanel Orientation="Horizontal" Spacing="5">
+                <Path Classes="icon small muted" Data="{StaticResource IconUser}" />
+                <TextBlock Text="Скин" VerticalAlignment="Center" />
+              </StackPanel>
+            </Button>
+
+            <Button Classes="accountChip" Width="212" Command="{Binding OpenAccountsCommand}"
+                    ToolTip.Tip="Аккаунты и вход"
+                    AutomationProperties.Name="Открыть окно аккаунтов">
+              <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="8">
+                <Border Grid.Column="0" Classes="avatarBox">
+                  <Panel>
+                    <Image Stretch="UniformToFill" RenderOptions.BitmapInterpolationMode="None"
+                           Source="avares://MineLauncher/Resources/icon-grass.png"
+                           IsVisible="{Binding AccountAvatar, Converter={x:Static ObjectConverters.IsNull}}" />
+                    <Image Stretch="UniformToFill" RenderOptions.BitmapInterpolationMode="None"
+                           Source="{Binding AccountAvatar}" />
+                  </Panel>
+                </Border>
+                <StackPanel Grid.Column="1" Spacing="0" VerticalAlignment="Center" MinWidth="0">
+                  <TextBlock Text="{Binding SelectedAccount.Account.Username, FallbackValue='Нет аккаунта'}"
+                             FontSize="{DynamicResource FontSizeSm}" FontWeight="SemiBold"
+                             TextWrapping="NoWrap" TextTrimming="CharacterEllipsis" MaxLines="1" />
+                  <TextBlock Classes="hint" Text="{Binding SelectedAccount.AccountSubtitle, FallbackValue='Добавить аккаунт'}"
+                             TextWrapping="NoWrap" TextTrimming="CharacterEllipsis" MaxLines="1" />
+                </StackPanel>
+                <Path Grid.Column="2" Classes="icon small muted" Data="{StaticResource IconChevronRight}" />
+              </Grid>
+            </Button>
+          </StackPanel>
+        </Grid>
+      </Border>
+
+      <!-- Screen content: clipped so a long list never paints over the sidebar or status bar. -->
+      <Border Grid.Row="1" Padding="{DynamicResource ContentPadding}" ClipToBounds="True">
+        <ContentControl VerticalContentAlignment="Stretch"
+                        HorizontalContentAlignment="Stretch"
+                        ClipToBounds="True"
+                        Content="{Binding SelectedSection}">
+          <ContentControl.DataTemplates>
+            <DataTemplate DataType="{x:Type vm:MainWindowViewModel}">
+              <views:LaunchView />
+            </DataTemplate>
+            <DataTemplate DataType="{x:Type vm:ModpacksViewModel}">
+              <views:ModpacksView DataContext="{Binding}" />
+            </DataTemplate>
+            <DataTemplate DataType="{x:Type vm:ModsCatalogViewModel}">
+              <views:ModsView DataContext="{Binding}" />
+            </DataTemplate>
+            <DataTemplate DataType="{x:Type vm:ModDetailsViewModel}">
+              <views:ModDetailsView DataContext="{Binding}" />
+            </DataTemplate>
+            <DataTemplate DataType="{x:Type vm:LogsViewModel}">
+              <views:LogsView DataContext="{Binding}" />
+            </DataTemplate>
+            <DataTemplate DataType="{x:Type vm:SettingsViewModel}">
+              <views:SettingsView DataContext="{Binding}" />
+            </DataTemplate>
+          </ContentControl.DataTemplates>
+        </ContentControl>
+      </Border>
+
+      <!-- Status bar: one progress hub for whatever the launcher is doing. -->
+      <Border Grid.Row="2" Height="30"
+              Background="{DynamicResource StatusBarBrush}"
+              BorderBrush="{DynamicResource BorderBrush}" BorderThickness="0,1,0,0"
+              Padding="{DynamicResource StatusBarPadding}">
+        <Grid ColumnDefinitions="*,Auto" ColumnSpacing="12">
+          <StackPanel Grid.Column="0" Orientation="Horizontal" Spacing="8" VerticalAlignment="Center">
+            <Border Classes="statusDot" IsVisible="{Binding !IsInstalling}" />
+            <TextBlock Classes="hint" Text="{Binding Status}"
+                       VerticalAlignment="Center" TextTrimming="CharacterEllipsis" MaxLines="1"
+                       IsVisible="{Binding !IsInstalling}" />
+            <StackPanel Orientation="Horizontal" Spacing="8" VerticalAlignment="Center"
+                        IsVisible="{Binding IsInstalling}">
+              <ProgressBar Width="88" Height="3" Minimum="0" Maximum="100"
+                           Value="{Binding InstallPercent}" VerticalAlignment="Center"
+                           ToolTip.Tip="Прогресс скачивания" />
+              <TextBlock Classes="hint" Text="{Binding InstallSummary}"
+                         VerticalAlignment="Center" TextTrimming="CharacterEllipsis" MaxLines="1"
+                         MaxWidth="300" AutomationProperties.Name="Что сейчас скачивается" />
+              <TextBlock Classes="hint" Text="{Binding InstallEta}" VerticalAlignment="Center" />
+              <TextBlock Classes="hint" Text="{Binding InstallSpeed}" VerticalAlignment="Center" />
+              <TextBlock Classes="accent" FontSize="{DynamicResource FontSizeSm}" FontWeight="SemiBold"
+                         Text="{Binding InstallPercent, StringFormat='{}{0:0}%'}" VerticalAlignment="Center" />
+            </StackPanel>
+          </StackPanel>
+
+          <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="9" VerticalAlignment="Center">
+            <TextBlock Classes="hint" Text="{Binding Version, StringFormat='v{0}'}" VerticalAlignment="Center" />
+            <Border Classes="statusDivider" IsVisible="{Binding IsUpdateConfigured}" />
+            <Border Classes="statusGlyph" Classes.warn="{Binding HasUpdate}"
+                    Classes.error="{Binding UpdateFailed}" Classes.ok="{Binding UpdateUpToDate}"
+                    IsVisible="{Binding IsUpdateConfigured}" ToolTip.Tip="{Binding UpdateStatus}">
+              <TextBlock Text="{Binding UpdateGlyph}" />
+            </Border>
+            <TextBlock Classes="hint" Text="{Binding UpdateStatus}" MaxWidth="300"
+                       TextTrimming="CharacterEllipsis" MaxLines="1"
+                       IsVisible="{Binding IsUpdateConfigured}" VerticalAlignment="Center" />
+          </StackPanel>
+        </Grid>
+      </Border>
+    </Grid>
+
+    <Grid Grid.ColumnSpan="2" IsVisible="{Binding IsAccountsOpen}" Panel.ZIndex="20">
+      <Border Background="{DynamicResource OverlayBrush}" PointerPressed="OnAccountsScrimPressed" />
+      <Border Classes="modal" Width="620" MaxHeight="640"
+              HorizontalAlignment="Center" VerticalAlignment="Center">
+        <views:AccountsView />
+      </Border>
+    </Grid>
+  </Grid>
+</Window>

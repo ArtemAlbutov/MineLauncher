@@ -1,0 +1,41 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        x:Class="MineLauncher.App.Views.ImageViewerWindow"
+        xmlns:vm="using:MineLauncher.App.ViewModels"
+        x:DataType="vm:GalleryImageViewModel"
+        Title="Скриншот"
+        Width="1200"
+        Height="820"
+        MinWidth="520"
+        MinHeight="400"
+        Background="{DynamicResource WindowBackgroundBrush}"
+        WindowStartupLocation="CenterOwner">
+
+  <Grid RowDefinitions="Auto,*">
+    <Grid Grid.Row="0" ColumnDefinitions="*,Auto" Margin="16,12,16,10">
+      <TextBlock Grid.Column="0" Classes="h3" Text="{Binding Title}"
+                 TextTrimming="CharacterEllipsis" MaxLines="1"
+                 VerticalAlignment="Center" />
+      <Button Grid.Column="1" Classes="ghost compact" Content="Закрыть" Click="OnCloseClick"
+              AutomationProperties.Name="Закрыть просмотр скриншота" />
+    </Grid>
+
+    <!--
+      The screenshot fills the window: Stretch="Uniform" keeps the aspect ratio, so a small image is scaled up
+      instead of sitting in the middle of an empty window.
+    -->
+    <Border Grid.Row="1" Margin="16,0,16,16"
+            CornerRadius="{DynamicResource RadiusLarge}"
+            Background="{DynamicResource ConsoleBackgroundBrush}"
+            BorderBrush="{DynamicResource BorderBrush}"
+            BorderThickness="1"
+            ClipToBounds="True">
+      <Image Source="{Binding Image}"
+             Stretch="Uniform"
+             HorizontalAlignment="Stretch"
+             VerticalAlignment="Stretch"
+             RenderOptions.BitmapInterpolationMode="HighQuality"
+             AutomationProperties.Name="Скриншот мода" />
+    </Border>
+  </Grid>
+</Window>

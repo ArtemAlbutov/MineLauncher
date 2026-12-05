@@ -1,0 +1,175 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:vm="using:MineLauncher.App.ViewModels"
+        x:Class="MineLauncher.App.Views.AccountsWindow"
+        x:DataType="vm:MainWindowViewModel"
+        Title="Аккаунты"
+        Width="560"
+        Height="640"
+        CanResize="False"
+        ShowInTaskbar="False"
+        WindowStartupLocation="CenterOwner"
+        Background="{DynamicResource WindowBackgroundBrush}">
+
+  <Border Padding="16" Background="{DynamicResource AppBackgroundBrush}">
+    <Grid RowDefinitions="Auto,Auto,Auto,Auto,Auto,*" RowSpacing="9">
+
+      <!-- Header -->
+      <Grid Grid.Row="0" ColumnDefinitions="Auto,*,Auto" ColumnSpacing="10">
+        <Border Grid.Column="0" Classes="authHeaderIcon">
+          <Path Classes="icon accent" Data="{StaticResource IconUser}"
+                Width="18" Height="18" HorizontalAlignment="Center" />
+        </Border>
+        <StackPanel Grid.Column="1" Spacing="1" VerticalAlignment="Center">
+          <TextBlock Text="Аккаунты" FontSize="{DynamicResource FontSizeLg}" FontWeight="Bold" />
+          <TextBlock Classes="hint" Text="Один аккаунт активен · можно добавить ещё" />
+        </StackPanel>
+        <Button Grid.Column="2" Classes="icon" Click="Close_Click"
+                ToolTip.Tip="Закрыть" AutomationProperties.Name="Закрыть окно аккаунтов">
+          <Path Classes="icon small" Data="{StaticResource IconClose}" />
+        </Button>
+      </Grid>
+
+      <!-- Current account and the account switcher -->
+      <Border Grid.Row="1" Classes="currentAccount">
+        <StackPanel Spacing="8">
+          <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="9">
+            <Border Grid.Column="0" Classes="avatarBox" Width="34" Height="34"
+                    CornerRadius="{DynamicResource RadiusMedium}">
+              <Panel>
+                <Image Stretch="UniformToFill" RenderOptions.BitmapInterpolationMode="None"
+                       Source="avares://MineLauncher/Resources/icon-grass.png"
+                       IsVisible="{Binding AccountAvatar, Converter={x:Static ObjectConverters.IsNull}}" />
+                <Image Stretch="UniformToFill" RenderOptions.BitmapInterpolationMode="None"
+                       Source="{Binding AccountAvatar}" />
+              </Panel>
+            </Border>
+            <StackPanel Grid.Column="1" Spacing="1" VerticalAlignment="Center" ClipToBounds="True">
+              <TextBlock Text="{Binding SelectedAccount.Account.Username, FallbackValue='Нет аккаунта'}"
+                         FontWeight="SemiBold" FontSize="{DynamicResource FontSizeBody}"
+                         TextWrapping="NoWrap" TextTrimming="CharacterEllipsis" MaxLines="1" />
+              <TextBlock Classes="hint" Text="{Binding SelectedAccount.AccountSubtitle, FallbackValue='Добавить аккаунт'}"
+                         TextWrapping="NoWrap" TextTrimming="CharacterEllipsis" MaxLines="1" />
+            </StackPanel>
+            <Button Grid.Column="2" Classes="danger compact" Content="Удалить"
+                    Command="{Binding DeleteAccountCommand}"
+                    IsEnabled="{Binding !IsBusy}"
+                    AutomationProperties.Name="Удалить активный аккаунт" />
+          </Grid>
+
+          <Grid ColumnDefinitions="*,Auto,Auto" ColumnSpacing="6">
+            <ComboBox Grid.Column="0"
+                      ItemsSource="{Binding Accounts}"
+                      SelectedItem="{Binding SelectedAccount}"
+                      PlaceholderText="Активный аккаунт"
+                      HorizontalAlignment="Stretch"
+                      IsEnabled="{Binding !IsBusy}"
+                      AutomationProperties.Name="Активный аккаунт" />
+            <ComboBox Grid.Column="1" Classes="compact" Width="84"
+                      ItemsSource="{Binding SkinVariants}"
+                      SelectedItem="{Binding SkinVariantLabel}"
+                      IsVisible="{Binding CanChangeSkin}"
+                      ToolTip.Tip="Классический (4 px) или тонкий (3 px) вариант скина"
+                      AutomationProperties.Name="Вариант скина" />
+            <Button Grid.Column="2" Classes="ghost compact" Content="Скин"
+                    Command="{Binding ChangeSkinCommand}"
+                    IsVisible="{Binding CanChangeSkin}"
+                    ToolTip.Tip="{Binding SkinHint}"
+                    AutomationProperties.Name="Сменить скин" />
+          </Grid>
+
+          <Border Classes="notice" Padding="7,5" IsVisible="{Binding ActiveAccountRequiresRelogin}">
+            <TextBlock Text="{Binding ReloginMessage}" Classes="warning"
+                       FontSize="{DynamicResource FontSizeSm}" />
+          </Border>
+        </StackPanel>
+      </Border>
+
+      <!-- Ely.by: primary path -->
+      <Border Grid.Row="2" Classes="authCard primary">
+        <StackPanel Spacing="6">
+          <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="8">
+            <Border Grid.Column="0" Classes="providerIcon ely">
+              <Path Classes="icon small" Data="{StaticResource IconGlobe}"
+                    Width="14" Height="14" Stroke="{DynamicResource TextOnAccentBrush}"
+                    HorizontalAlignment="Center" />
+            </Border>
+            <StackPanel Grid.Column="1" Spacing="1" VerticalAlignment="Center">
+              <TextBlock Text="Ely.by" FontWeight="SemiBold" FontSize="12" />
+              <TextBlock Classes="hint" Text="Основной вход для RU-сообщества" />
+            </StackPanel>
+            <Border Grid.Column="2" Classes="badge accent" IsVisible="{Binding IsElyConfigured}">
+              <TextBlock Text="Настроен" />
+            </Border>
+            <Border Grid.Column="2" Classes="badge warning" IsVisible="{Binding !IsElyConfigured}">
+              <TextBlock Text="Не настроен" />
+            </Border>
+          </Grid>
+          <TextBlock Classes="hint"
+                     Text="Откроется браузер. После подтверждения лаунчер получит сессию и загрузит скин."
+                     TextWrapping="Wrap" MaxLines="2" />
+          <Button Classes="accent authPrimary" Content="Войти через Ely.by"
+                  Command="{Binding LoginElyCommand}"
+                  ToolTip.Tip="{Binding ElyButtonHint}"
+                  AutomationProperties.Name="Войти через Ely.by" />
+          <TextBlock Classes="hint" Text="{Binding ElyButtonHint}"
+                     TextWrapping="Wrap" MaxLines="2" />
+        </StackPanel>
+      </Border>
+
+      <!-- Offline account -->
+      <Border Grid.Row="3" Classes="authCard">
+        <StackPanel Spacing="6">
+          <Grid ColumnDefinitions="Auto,*" ColumnSpacing="8">
+            <Border Grid.Column="0" Classes="providerIcon">
+              <Path Classes="icon small muted" Data="{StaticResource IconUser}"
+                    Width="14" Height="14" HorizontalAlignment="Center" />
+            </Border>
+            <StackPanel Grid.Column="1" Spacing="1" VerticalAlignment="Center">
+              <TextBlock Text="Офлайн-аккаунт" FontWeight="SemiBold" FontSize="12" />
+              <TextBlock Classes="hint" Text="Для локальной игры и серверов без лицензии" />
+            </StackPanel>
+          </Grid>
+          <Grid ColumnDefinitions="*,Auto" ColumnSpacing="6">
+            <TextBox Grid.Column="0" Text="{Binding NewAccountUsername}"
+                     Watermark="Ник" MaxLength="16"
+                     AutomationProperties.Name="Ник офлайн-аккаунта" />
+            <Button Grid.Column="1" Classes="accent" Content="Создать"
+                    Command="{Binding AddOfflineAccountCommand}"
+                    AutomationProperties.Name="Создать офлайн-аккаунт" />
+          </Grid>
+          <TextBlock Classes="hint"
+                     Text="1–16 символов: латиница, цифры и _. UUID генерируется локально."
+                     TextWrapping="Wrap" MaxLines="2" />
+        </StackPanel>
+      </Border>
+
+      <!-- Microsoft: secondary path -->
+      <Button Grid.Row="4" Classes="accountChip" Command="{Binding LoginMicrosoftCommand}"
+              IsEnabled="{Binding !IsSigningIn}"
+              HorizontalContentAlignment="Stretch"
+              AutomationProperties.Name="Войти через Microsoft">
+        <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="8">
+          <Border Grid.Column="0" Classes="providerIcon">
+            <Path Classes="icon info" Data="{StaticResource IconGrid}"
+                  Width="14" Height="14" HorizontalAlignment="Center" />
+          </Border>
+          <StackPanel Grid.Column="1" Spacing="1" VerticalAlignment="Center">
+            <TextBlock Text="Microsoft" FontWeight="SemiBold" FontSize="12" />
+            <TextBlock Classes="hint" Text="Xbox Live · Minecraft · лицензия" />
+          </StackPanel>
+          <Path Grid.Column="2" Classes="icon small muted" Data="{StaticResource IconChevronRight}" />
+        </Grid>
+      </Button>
+
+      <!-- Footer -->
+      <Grid Grid.Row="5" ColumnDefinitions="*,Auto" ColumnSpacing="10" Margin="0,2,0,0"
+            VerticalAlignment="Bottom">
+        <TextBlock Grid.Column="0" Classes="hint"
+                   Text="Токены хранятся в DPAPI. Пароль не покидает браузер."
+                   VerticalAlignment="Center" />
+        <Button Grid.Column="1" Classes="ghost" Content="Закрыть" Click="Close_Click" />
+      </Grid>
+    </Grid>
+  </Border>
+</Window>

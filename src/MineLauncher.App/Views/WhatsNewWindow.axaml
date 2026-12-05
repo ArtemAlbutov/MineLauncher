@@ -1,0 +1,79 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        x:Class="MineLauncher.App.Views.WhatsNewWindow"
+        xmlns:vm="using:MineLauncher.App.ViewModels"
+        x:DataType="vm:WhatsNewViewModel"
+        Title="Что нового"
+        Width="760"
+        Height="680"
+        MinWidth="460"
+        MinHeight="360"
+        Background="{DynamicResource WindowBackgroundBrush}"
+        WindowStartupLocation="CenterOwner">
+
+  <Grid RowDefinitions="Auto,*,Auto" Margin="20,18,20,16">
+    <StackPanel Grid.Row="0" Spacing="4">
+      <TextBlock Classes="section" Text="ИСТОРИЯ ИЗМЕНЕНИЙ" />
+      <TextBlock Classes="h2" Text="Что нового" />
+      <TextBlock Classes="caption" Text="Что менялось в MineLauncher — от свежей версии к первой." />
+    </StackPanel>
+
+    <ScrollViewer Grid.Row="1" Margin="0,12,0,10"
+                  VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+      <ItemsControl ItemsSource="{Binding Entries}">
+        <ItemsControl.ItemTemplate>
+          <DataTemplate x:DataType="vm:WhatsNewEntryViewModel">
+            <Border Classes="card" Margin="0,0,0,10" Padding="12">
+              <StackPanel Spacing="12">
+                <Grid ColumnDefinitions="*,Auto" ColumnSpacing="10">
+                  <TextBlock Grid.Column="0" Classes="h3" Text="{Binding Title}"
+                             TextTrimming="CharacterEllipsis" MaxLines="1" />
+                  <Border Grid.Column="1" Classes="badge" IsVisible="{Binding IsCurrent}"
+                          Background="{DynamicResource AccentSubtleBrush}">
+                    <TextBlock Text="Текущая" Classes="caption"
+                               Foreground="{DynamicResource AccentBrush}" />
+                  </Border>
+                </Grid>
+
+                <Border IsVisible="{Binding HasImage}"
+                        CornerRadius="{DynamicResource RadiusMedium}"
+                        ClipToBounds="True"
+                        BorderBrush="{DynamicResource BorderBrush}"
+                        BorderThickness="1">
+                  <Image Source="{Binding Image}" Stretch="Uniform" MaxHeight="360"
+                         HorizontalAlignment="Center" />
+                </Border>
+
+                <ItemsControl ItemsSource="{Binding Sections}">
+                  <ItemsControl.ItemTemplate>
+                    <DataTemplate x:DataType="vm:WhatsNewSectionViewModel">
+                      <StackPanel Spacing="6" Margin="0,0,0,12">
+                        <TextBlock Classes="section" Text="{Binding Heading}" />
+                        <ItemsControl ItemsSource="{Binding Items}">
+                          <ItemsControl.ItemTemplate>
+                            <DataTemplate x:DataType="x:String">
+                              <Grid ColumnDefinitions="16,*" Margin="0,1">
+                                <TextBlock Text="•" Foreground="{DynamicResource AccentBrush}" />
+                                <TextBlock Grid.Column="1" Text="{Binding}" />
+                              </Grid>
+                            </DataTemplate>
+                          </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                      </StackPanel>
+                    </DataTemplate>
+                  </ItemsControl.ItemTemplate>
+                </ItemsControl>
+              </StackPanel>
+            </Border>
+          </DataTemplate>
+        </ItemsControl.ItemTemplate>
+      </ItemsControl>
+    </ScrollViewer>
+
+    <Button Grid.Row="2" Classes="accent" Content="Понятно"
+            IsDefault="True"
+            HorizontalAlignment="Right"
+            Click="OnCloseClick"
+            AutomationProperties.Name="Закрыть окно «Что нового»" />
+  </Grid>
+</Window>

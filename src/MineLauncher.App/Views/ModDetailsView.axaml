@@ -1,0 +1,187 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             x:Class="MineLauncher.App.Views.ModDetailsView"
+             x:DataType="vm:ModDetailsViewModel"
+             xmlns:vm="using:MineLauncher.App.ViewModels"
+             xmlns:conv="using:MineLauncher.App.Converters"
+             xmlns:md="using:Markdown.Avalonia">
+
+  <!--
+    One scroll area for the whole page: header, screenshots and the description scroll together,
+    so a long Modrinth body is read with a single scrollbar instead of a box inside a box.
+  -->
+  <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled"
+                ClipToBounds="True" HorizontalAlignment="Stretch" VerticalAlignment="Stretch">
+    <StackPanel Spacing="12" HorizontalAlignment="Stretch">
+      <!-- Back -->
+      <Button Classes="ghost compact"
+              Content="{Binding BackLabel}"
+              HorizontalAlignment="Left"
+              Command="{Binding BackCommand}"
+              AutomationProperties.Name="Вернуться к каталогу модов" />
+
+      <!-- Project header: cover, name, meta and the install column. -->
+      <Border Classes="card" Padding="16">
+        <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="14">
+          <Border Grid.Column="0" Width="64" Height="64" CornerRadius="14"
+                  Background="{DynamicResource SurfaceAltBrush}" ClipToBounds="True"
+                  VerticalAlignment="Top">
+            <Panel>
+              <Image Width="64" Height="64" Stretch="UniformToFill"
+                     RenderOptions.BitmapInterpolationMode="HighQuality"
+                     Source="{Binding IconBitmap}"
+                     IsVisible="{Binding IconBitmap, Converter={x:Static ObjectConverters.IsNotNull}}" />
+              <Image Width="64" Height="64" Stretch="Uniform"
+                     RenderOptions.BitmapInterpolationMode="None"
+                     Source="avares://MineLauncher/Resources/icon-mod-placeholder.png"
+                     IsVisible="{Binding IconBitmap, Converter={x:Static ObjectConverters.IsNull}}" />
+            </Panel>
+          </Border>
+
+          <StackPanel Grid.Column="1" Spacing="5" VerticalAlignment="Center" ClipToBounds="True">
+            <SelectableTextBlock Classes="pageTitle" Text="{Binding Title}"
+                                 TextTrimming="CharacterEllipsis" MaxLines="2" />
+            <TextBlock Classes="secondary" Text="{Binding Author}" />
+            <WrapPanel>
+              <TextBlock Classes="caption" Text="{Binding Downloads}" Margin="0,0,6,0" />
+              <TextBlock Classes="caption" Text="·" Margin="0,0,6,0" />
+              <TextBlock Classes="caption" Text="{Binding Followers}" Margin="0,0,6,0" />
+              <TextBlock Classes="caption" Text="·" Margin="0,0,6,0" />
+              <Border Classes="badge" Margin="0,0,0,0">
+                <TextBlock Text="{Binding Categories}" />
+              </Border>
+            </WrapPanel>
+            <TextBlock Classes="hint" Text="{Binding VersionInfo}" />
+          </StackPanel>
+
+          <StackPanel Grid.Column="2" Spacing="6" VerticalAlignment="Center" MinWidth="200">
+            <Border Classes="badge" HorizontalAlignment="Right" IsVisible="{Binding IsInstalled}">
+              <TextBlock Text="Установлен" Classes="caption" Foreground="{DynamicResource SuccessBrush}" />
+            </Border>
+
+            <!-- Version picker: the newest compatible file is preselected. -->
+            <ComboBox ItemsSource="{Binding Versions}"
+                      SelectedItem="{Binding SelectedVersion}"
+                      PlaceholderText="Версия"
+                      IsVisible="{Binding HasVersions}"
+                      HorizontalAlignment="Stretch"
+                      ToolTip.Tip="Выберите файл, который будет установлен в сборку"
+                      AutomationProperties.Name="Версия файла для установки" />
+
+            <!-- An installed project shows "Переустановить": the file is downloaded again over the old one. -->
+            <Button Classes="accent"
+                    Content="{Binding InstallButtonLabel}"
+                    HorizontalAlignment="Stretch"
+                    Command="{Binding InstallCommand}"
+                    ToolTip.Tip="Переустановка скачает свежую версию и перезапишет файл в сборке"
+                    AutomationProperties.Name="Установить или переустановить мод в выбранную сборку" />
+            <TextBlock Classes="caption" Text="{Binding TargetBuild, StringFormat='В сборку: {0}'}"
+                       TextAlignment="Right" TextTrimming="CharacterEllipsis" MaxLines="1" />
+          </StackPanel>
+        </Grid>
+      </Border>
+
+      <!-- Install progress and the latest status line. -->
+      <StackPanel Spacing="8">
+        <ProgressBar Value="{Binding Progress}" Minimum="0" Maximum="100"
+                     IsVisible="{Binding IsInstalling}" />
+        <TextBlock Classes="caption" Text="{Binding Status}" IsVisible="{Binding !IsBusy}" />
+      </StackPanel>
+
+      <!-- Screenshots -->
+      <StackPanel Spacing="8" IsVisible="{Binding HasGallery}">
+        <TextBlock Classes="section" Text="СКРИНШОТЫ" />
+        <ScrollViewer HorizontalScrollBarVisibility="Auto" VerticalScrollBarVisibility="Disabled">
+          <ItemsControl ItemsSource="{Binding Gallery}">
+            <ItemsControl.ItemsPanel>
+              <ItemsPanelTemplate>
+                <StackPanel Orientation="Horizontal" Spacing="8" />
+              </ItemsPanelTemplate>
+            </ItemsControl.ItemsPanel>
+            <ItemsControl.ItemTemplate>
+              <DataTemplate x:DataType="vm:GalleryImageViewModel">
+                <Button Classes="gallery" Padding="0"
+                        Width="240" Height="135"
+                        ClipToBounds="True"
+                        Command="{Binding $parent[UserControl].((vm:ModDetailsViewModel)DataContext).OpenImageCommand}"
+                        CommandParameter="{Binding}"
+                        ToolTip.Tip="Открыть в полном размере"
+                        AutomationProperties.Name="Открыть скриншот в полном размере">
+                  <Border Width="240" Height="135" CornerRadius="10" ClipToBounds="True"
+                          Background="{DynamicResource SurfaceAltBrush}">
+                    <Image Stretch="UniformToFill" Source="{Binding Image}" />
+                  </Border>
+                </Button>
+              </DataTemplate>
+            </ItemsControl.ItemTemplate>
+          </ItemsControl>
+        </ScrollViewer>
+      </StackPanel>
+
+      <!-- Description -->
+      <StackPanel Spacing="8">
+        <!-- The title stays left, the translation controls sit on the same baseline. -->
+        <Grid ColumnDefinitions="*,Auto" ColumnSpacing="12">
+          <TextBlock Grid.Column="0" Classes="section" Text="ОПИСАНИЕ" VerticalAlignment="Center" />
+
+          <WrapPanel Grid.Column="1" HorizontalAlignment="Right">
+            <TextBlock Classes="caption"
+                       Text="Показан перевод — машинный перевод может искажать мод-термины"
+                       VerticalAlignment="Center"
+                       MaxWidth="260"
+                       Margin="0,0,10,0"
+                       IsVisible="{Binding IsTranslated}" />
+            <Button Classes="ghost compact"
+                    Command="{Binding TranslateCommand}"
+                    IsEnabled="{Binding !IsTranslating}"
+                    IsVisible="{Binding !IsTranslated}"
+                    ToolTip.Tip="Описание Modrinth переводится на русский через бесплатный сервис Google Translate"
+                    AutomationProperties.Name="Перевести описание мода на русский">
+              <StackPanel Orientation="Horizontal" Spacing="6">
+                <TextBlock Text="⇄" VerticalAlignment="Center" />
+                <TextBlock Text="{Binding TranslateButtonLabel}" VerticalAlignment="Center" />
+                <!-- Spinner while the request is in flight; the button itself is disabled then. -->
+                <ProgressBar Width="40" Height="4" IsIndeterminate="True"
+                             IsVisible="{Binding IsTranslating}" VerticalAlignment="Center" />
+              </StackPanel>
+            </Button>
+            <Button Classes="ghost compact"
+                    Content="Вернуть оригинал"
+                    Command="{Binding RestoreOriginalCommand}"
+                    IsVisible="{Binding IsOriginalShown}"
+                    ToolTip.Tip="Показать исходное английское описание с Modrinth"
+                    AutomationProperties.Name="Вернуть оригинальное описание" />
+          </WrapPanel>
+        </Grid>
+
+        <Border Classes="card" Padding="16">
+          <!--
+            MarkdownScrollViewer is a UserControl around a ScrollViewer, so its first descendant
+            ScrollViewer is switched off: the text grows to full height and the page-level scroll
+            above stays the only one.
+          -->
+          <md:MarkdownScrollViewer Name="Description"
+                                   Markdown="{Binding DescriptionMarkdown}"
+                                   MaxWidth="860"
+                                   HorizontalAlignment="Left"
+                                   AutomationProperties.Name="Описание мода">
+            <md:MarkdownScrollViewer.Styles>
+              <Style Selector="ScrollViewer">
+                <Setter Property="VerticalScrollBarVisibility" Value="Disabled" />
+                <Setter Property="HorizontalScrollBarVisibility" Value="Disabled" />
+              </Style>
+              <!-- The renderer builds its own TextBlocks; the emoji fallback is set here. -->
+              <Style Selector="TextBlock">
+                <Setter Property="FontFamily" Value="Segoe UI Variable Text, Segoe UI Variable, Segoe UI, Segoe UI Emoji, Segoe UI Symbol, Arial" />
+              </Style>
+              <Style Selector="Image">
+                <Setter Property="Stretch" Value="Uniform" />
+                <Setter Property="HorizontalAlignment" Value="Left" />
+              </Style>
+            </md:MarkdownScrollViewer.Styles>
+          </md:MarkdownScrollViewer>
+        </Border>
+      </StackPanel>
+    </StackPanel>
+  </ScrollViewer>
+</UserControl>

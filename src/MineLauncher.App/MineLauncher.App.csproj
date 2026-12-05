@@ -1,0 +1,69 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net8.0</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <BuiltInComInteropSupport>true</BuiltInComInteropSupport>
+    <ApplicationManifest>app.manifest</ApplicationManifest>
+    <!-- Velopack packs mainExe MineLauncher.exe against this name. -->
+    <AssemblyName>MineLauncher</AssemblyName>
+    <AvaloniaUseCompiledBindingsByDefault>true</AvaloniaUseCompiledBindingsByDefault>
+    <!-- Version, FileVersion и AssemblyVersion задаются в Directory.Build.props. -->
+    <!-- Explorer / taskbar icon of MineLauncher.exe (built from App-icon.png by tools\make-ico.ps1). -->
+    <ApplicationIcon>app.ico</ApplicationIcon>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <!-- Default build icon (grass block), loaded through avares://. -->
+    <AvaloniaResource Include="Resources\**" />
+    <!-- changelog.json is read by Changelog through avares://MineLauncher/Assets/... -->
+    <AvaloniaResource Include="Assets\**" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <!-- Window.Icon and the tray icon read app.ico from the output folder. -->
+    <None Include="app.ico" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <!-- Ely.by client credentials and the Modrinth User-Agent; launcher.json values win when present. -->
+    <None Include="..\..\appsettings.json" Link="appsettings.json" CopyToOutputDirectory="PreserveNewest" />
+    <!--
+      The distributed build carries the Ely.by client secret: as of 2024 the provider has no PKCE/public-client
+      flow, so a desktop app must present it on the token exchange. The file is generated from the
+      ELY_CLIENT_SECRET environment variable (CI secret / local build) and is git-ignored; it is loaded after
+      appsettings.json but before the Debug-only appsettings.Local.json.
+    -->
+    <None Include="appsettings.Release.json" CopyToOutputDirectory="PreserveNewest"
+          Condition="Exists('appsettings.Release.json')" />
+    <!--
+      Local Ely.by secret: Debug only. A Release build and every published installer must not contain it.
+      The secret is compromised in old packages and has to be rotated; for a distributed build the owner
+      supplies ely.clientSecret through %APPDATA%\MineLauncher\launcher.json instead.
+    -->
+    <None Include="..\..\appsettings.Local.json" Link="appsettings.Local.json"
+          CopyToOutputDirectory="PreserveNewest"
+          Condition="'$(Configuration)' == 'Debug' And Exists('..\..\appsettings.Local.json')" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Avalonia" Version="11.3.22" />
+    <PackageReference Include="Avalonia.Desktop" Version="11.3.22" />
+    <PackageReference Include="Avalonia.Themes.Fluent" Version="11.3.22" />
+    <PackageReference Include="CommunityToolkit.Mvvm" Version="8.4.0" />
+    <PackageReference Include="Microsoft.Extensions.Hosting" Version="8.0.1" />
+    <!-- Adds Velopack pack targets so `dotnet publish` itself produces the installers (uninstallers, setup exe). -->
+    <PackageReference Include="Velopack" Version="1.2.161" />
+    <!-- Modrinth descriptions are Markdown with embedded HTML; 11.x is the Avalonia 11 branch.
+         "Tight" carries the XAML styles/theme (Markdown.Avalonia alone is just the control). -->
+    <PackageReference Include="Markdown.Avalonia" Version="11.0.3" />
+    <PackageReference Include="Markdown.Avalonia.Tight" Version="11.0.3" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\MineLauncher.Core\MineLauncher.Core.csproj" />
+  </ItemGroup>
+</Project>
+
+

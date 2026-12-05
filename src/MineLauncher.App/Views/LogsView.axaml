@@ -1,0 +1,134 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             x:Class="MineLauncher.App.Views.LogsView"
+             x:DataType="vm:LogsViewModel"
+             xmlns:vm="using:MineLauncher.App.ViewModels"
+             xmlns:core="using:MineLauncher.Core.Services"
+             xmlns:conv="using:MineLauncher.App.Converters">
+
+  <Grid RowDefinitions="Auto,Auto,*" RowSpacing="10" ClipToBounds="True">
+    <!-- Header -->
+    <StackPanel Grid.Row="0" Spacing="3">
+      <TextBlock Classes="pageTitle" Text="Логи" />
+      <TextBlock Classes="secondary" Text="Вывод игры и лаунчера в реальном времени." />
+    </StackPanel>
+
+    <!-- Toolbar: filter and view controls, then status and file actions. -->
+    <Border Grid.Row="1" Classes="card" Padding="10">
+      <Grid RowDefinitions="Auto,Auto" RowSpacing="8">
+      <Grid Grid.Row="0" ColumnDefinitions="*,Auto,Auto,Auto" ColumnSpacing="10">
+        <Border Grid.Column="0" Classes="searchBox" MinHeight="34">
+          <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="6" Margin="10,0">
+            <Path Grid.Column="0" Classes="icon small" Data="{StaticResource IconSearch}" />
+            <TextBox Grid.Column="1" x:Name="FilterBox"
+                     Classes="search"
+                     Watermark="Фильтр по тексту или источнику"
+                     TextChanged="OnFilterTextChanged"
+                     AutomationProperties.Name="Фильтр логов" />
+            <Button Grid.Column="2" x:Name="ClearFilterButton"
+                    Classes="icon" IsVisible="False"
+                    Click="OnClearFilterClick"
+                    ToolTip.Tip="Очистить фильтр"
+                    AutomationProperties.Name="Очистить фильтр логов">
+              <Path Classes="icon small" Data="{StaticResource IconClose}" />
+            </Button>
+          </Grid>
+        </Border>
+
+        <CheckBox Grid.Column="1" Content="Следовать" IsChecked="{Binding Follow}"
+                  VerticalAlignment="Center"
+                  AutomationProperties.Name="Автоматически прокручивать к новым строкам" />
+        <Button Grid.Column="2" Classes="ghost compact" Content="В конец"
+                Click="OnScrollToEndClick"
+                ToolTip.Tip="Прокрутить консоль к последней строке"
+                AutomationProperties.Name="Прокрутить логи в конец" />
+        <ToggleButton Grid.Column="3" x:Name="WrapToggle" Content="Перенос"
+                      Checked="OnWrapToggled" Unchecked="OnWrapToggled"
+                      ToolTip.Tip="Переносить длинные строки по словам"
+                      AutomationProperties.Name="Перенос строк в логах" />
+      </Grid>
+
+      <Grid Grid.Row="1" ColumnDefinitions="*,Auto" ColumnSpacing="8">
+        <TextBlock Grid.Column="0" Classes="caption" Text="{Binding Status}"
+                   VerticalAlignment="Center" TextTrimming="CharacterEllipsis" MaxLines="1" />
+        <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="6">
+          <Button Classes="ghost compact" Content="Очистить"
+                  Command="{Binding ClearCommand}"
+                  AutomationProperties.Name="Очистить логи" />
+          <Button Classes="ghost compact" Content="Сохранить в файл"
+                  Command="{Binding SaveCommand}"
+                  AutomationProperties.Name="Сохранить логи в файл" />
+          <Button Classes="ghost compact" Content="Открыть папку"
+                  Command="{Binding OpenFolderCommand}"
+                  AutomationProperties.Name="Открыть папку с логами" />
+        </StackPanel>
+      </Grid>
+      </Grid>
+    </Border>
+
+    <!-- Console -->
+    <Border Grid.Row="2"
+            Background="{DynamicResource ConsoleBackgroundBrush}"
+            BorderBrush="{DynamicResource BorderBrush}" BorderThickness="1"
+            CornerRadius="{DynamicResource RadiusLarge}"
+            ClipToBounds="True">
+      <Grid RowDefinitions="Auto,*">
+        <Border Grid.Row="0" Padding="10,7"
+                Background="{DynamicResource SurfaceBrush}"
+                BorderBrush="{DynamicResource BorderBrush}" BorderThickness="0,0,0,1">
+          <Grid ColumnDefinitions="*,Auto">
+            <StackPanel Grid.Column="0" Orientation="Horizontal" Spacing="8" VerticalAlignment="Center">
+              <Border Classes="statusGlyph" Classes.ok="{Binding Follow}">
+                <TextBlock Text="●" FontSize="7" />
+              </Border>
+              <TextBlock Classes="section" Text="КОНСОЛЬ" VerticalAlignment="Center" />
+            </StackPanel>
+            <TextBlock Grid.Column="1" Classes="mono" FontSize="10"
+                       Text="stdout · stderr · launcher"
+                       Foreground="{DynamicResource TextTertiaryBrush}"
+                       VerticalAlignment="Center" />
+          </Grid>
+        </Border>
+
+        <Grid Grid.Row="1">
+          <ListBox x:Name="LogList"
+                   Classes="console"
+                   ScrollViewer.VerticalScrollBarVisibility="Auto"
+                   ScrollViewer.HorizontalScrollBarVisibility="Auto"
+                   AutomationProperties.Name="Лог Minecraft">
+            <ListBox.ItemTemplate>
+              <DataTemplate x:DataType="core:LogLine">
+                <Grid ColumnDefinitions="64,64,*" ColumnSpacing="10">
+                  <TextBlock Grid.Column="0" Classes="mono"
+                             Text="{Binding Timestamp, StringFormat='{}{0:HH:mm:ss}'}"
+                             Foreground="{DynamicResource TextTertiaryBrush}" />
+                  <TextBlock Grid.Column="1" Classes="mono"
+                             Text="{Binding Source}"
+                             Classes.accent="{Binding Source, Converter={x:Static conv:LogLineConverters.IsLauncher}}"
+                             Foreground="{DynamicResource TextTertiaryBrush}" />
+                  <TextBlock Grid.Column="2" Classes="mono logText"
+                             Classes.error="{Binding IsError}"
+                             Classes.warning="{Binding Text, Converter={x:Static conv:LogLineConverters.IsWarning}}"
+                             Text="{Binding Text}" />
+                </Grid>
+              </DataTemplate>
+            </ListBox.ItemTemplate>
+          </ListBox>
+
+          <!-- Cold log or no filter matches: a calm hint instead of an empty black box. -->
+          <StackPanel x:Name="EmptyLog" Spacing="8"
+                      HorizontalAlignment="Center" VerticalAlignment="Center"
+                      IsVisible="False">
+            <Path Classes="icon accent" Data="{StaticResource IconTerminal}"
+                  Width="24" Height="24" HorizontalAlignment="Center" />
+            <TextBlock x:Name="EmptyLogTitle" Classes="emptyTitle" Text="Логов пока нет" />
+            <TextBlock x:Name="EmptyLogHint" Classes="emptyHint"
+                       Text="Запустите игру — вывод появится здесь." />
+            <Button Classes="ghost compact" Content="Открыть папку логов"
+                    Command="{Binding OpenFolderCommand}" />
+          </StackPanel>
+        </Grid>
+      </Grid>
+    </Border>
+  </Grid>
+</UserControl>

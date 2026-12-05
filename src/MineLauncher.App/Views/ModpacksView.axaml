@@ -1,0 +1,410 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             x:Class="MineLauncher.App.Views.ModpacksView"
+             x:DataType="vm:ModpacksViewModel"
+             xmlns:vm="using:MineLauncher.App.ViewModels">
+
+  <Grid RowDefinitions="Auto,Auto,*" RowSpacing="10" ClipToBounds="True">
+    <!-- Header -->
+    <Grid Grid.Row="0" ColumnDefinitions="*,Auto" ColumnSpacing="12">
+      <StackPanel Grid.Column="0" Spacing="2">
+        <TextBlock Classes="pageTitle" Text="Модпаки" />
+        <TextBlock Classes="hint" Text="Установленные сборки, каталог Modrinth и корзина." />
+      </StackPanel>
+      <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="7" VerticalAlignment="Center">
+        <Button Classes="ghost" Content="Подключить папку"
+                Command="{Binding AttachFolderCommand}"
+                ToolTip.Tip="Добавить существующую папку сборки без копирования: файлы и миры останутся на месте"
+                AutomationProperties.Name="Подключить существующую папку как сборку" />
+        <Button Classes="accent" Content="Импорт .mrpack"
+                Command="{Binding ImportCommand}"
+                AutomationProperties.Name="Импортировать модпак Modrinth" />
+      </StackPanel>
+    </Grid>
+
+    <!-- Tabs -->
+    <Border Grid.Row="1" Classes="segmented">
+      <StackPanel Orientation="Horizontal" Spacing="2">
+        <Button Classes="tab" Classes.active="{Binding IsBuildsTab}"
+                Content="Мои сборки"
+                Command="{Binding SelectTabCommand}" CommandParameter="builds"
+                AutomationProperties.Name="Мои сборки" />
+        <Button Classes="tab" Classes.active="{Binding IsCatalogTab}"
+                Content="Каталог модпаков"
+                Command="{Binding SelectTabCommand}" CommandParameter="catalog"
+                AutomationProperties.Name="Каталог модпаков Modrinth" />
+        <Button Classes="tab" Classes.active="{Binding IsTrashTab}"
+                Content="Корзина"
+                Command="{Binding SelectTabCommand}" CommandParameter="trash"
+                AutomationProperties.Name="Корзина удалённых сборок" />
+      </StackPanel>
+    </Border>
+
+    <!-- ============ Мои сборки ============ -->
+    <Grid Grid.Row="2" ColumnDefinitions="300,Auto,*" MinWidth="0" ClipToBounds="True"
+          IsVisible="{Binding IsBuildsTab}">
+      <Grid Grid.Column="0" RowDefinitions="Auto,*,Auto,Auto" RowSpacing="7" MinWidth="260" ClipToBounds="True">
+        <Grid Grid.Row="0" ColumnDefinitions="*,Auto">
+          <TextBlock Grid.Column="0" Classes="section" Text="УСТАНОВЛЕННЫЕ" />
+          <TextBlock Grid.Column="1" Classes="hint" Text="выберите строку" />
+        </Grid>
+
+        <ListBox Grid.Row="1" Classes="plain"
+                 ItemsSource="{Binding Modpacks}"
+                 SelectedItem="{Binding SelectedModpack}"
+                 AutomationProperties.Name="Список установленных модпаков">
+          <ListBox.ItemTemplate>
+            <DataTemplate x:DataType="vm:ModpackItemViewModel">
+              <Border Classes="card" Classes.active="{Binding IsActive}" Padding="10">
+                <Grid ColumnDefinitions="Auto,*" ColumnSpacing="9">
+                  <Border Grid.Column="0" Classes="iconTile" Width="34" Height="34">
+                    <Panel>
+                      <TextBlock Text="{Binding Initials}" Classes="accent" FontWeight="Bold"
+                                 FontSize="11" HorizontalAlignment="Center" VerticalAlignment="Center"
+                                 IsVisible="{Binding !HasIcon}" />
+                      <Image Source="{Binding Icon}" Stretch="UniformToFill"
+                             RenderOptions.BitmapInterpolationMode="HighQuality"
+                             IsVisible="{Binding HasIcon}" />
+                    </Panel>
+                  </Border>
+                  <StackPanel Grid.Column="1" Spacing="3" ClipToBounds="True">
+                    <TextBlock Text="{Binding Name}" FontWeight="SemiBold" FontSize="12"
+                               TextTrimming="CharacterEllipsis" MaxLines="1" />
+                    <WrapPanel>
+                      <Border Classes="badge accent" Margin="0,0,4,2" IsVisible="{Binding IsActive}">
+                        <TextBlock Text="Активна" />
+                      </Border>
+                      <Border Classes="badge" Margin="0,0,0,2">
+                        <TextBlock Text="{Binding SourceLabel}" />
+                      </Border>
+                    </WrapPanel>
+                    <TextBlock Text="{Binding Summary}" Classes="hint"
+                               TextTrimming="CharacterEllipsis" MaxLines="1" />
+                    <TextBlock Text="{Binding ImportedAt}" Classes="hint" FontSize="11"
+                               TextTrimming="CharacterEllipsis" MaxLines="1" />
+                  </StackPanel>
+                </Grid>
+              </Border>
+            </DataTemplate>
+          </ListBox.ItemTemplate>
+        </ListBox>
+
+        <ProgressBar Grid.Row="2" Value="{Binding Progress}" Minimum="0" Maximum="100"
+                     IsVisible="{Binding IsBusy}" />
+        <TextBlock Grid.Row="3" Classes="hint" Text="{Binding Status}" TextWrapping="Wrap" />
+      </Grid>
+
+      <GridSplitter Grid.Column="1" Width="12" Background="Transparent"
+                    ResizeDirection="Columns" ResizeBehavior="PreviousAndNext"
+                    AutomationProperties.Name="Изменить ширину колонок" />
+
+      <ScrollViewer Grid.Column="2" VerticalScrollBarVisibility="Auto"
+                    HorizontalScrollBarVisibility="Disabled" ClipToBounds="True">
+        <StackPanel Spacing="10" IsVisible="{Binding HasSelection}">
+          <!-- Selected build header -->
+          <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="11">
+            <Border Grid.Column="0" Classes="iconTile" Width="56" Height="56">
+              <Panel>
+                <TextBlock Text="{Binding SelectedModpack.Initials}" Classes="accent" FontWeight="Bold"
+                           FontSize="16" HorizontalAlignment="Center" VerticalAlignment="Center"
+                           IsVisible="{Binding !SelectedModpack.HasIcon}" />
+                <Image Source="{Binding SelectedModpack.Icon}" Stretch="UniformToFill"
+                       RenderOptions.BitmapInterpolationMode="HighQuality"
+                       IsVisible="{Binding SelectedModpack.HasIcon}" />
+              </Panel>
+            </Border>
+            <StackPanel Grid.Column="1" Spacing="2" VerticalAlignment="Center" ClipToBounds="True">
+              <WrapPanel>
+                <TextBlock Classes="h1" Text="{Binding SelectedModpack.Name}"
+                           TextTrimming="CharacterEllipsis" MaxLines="1" Margin="0,0,8,0" />
+                <Border Classes="badge accent" Margin="0,0,4,0" IsVisible="{Binding SelectedModpack.IsActive}">
+                  <TextBlock Text="Активна" />
+                </Border>
+                <Border Classes="badge" IsVisible="{Binding SelectedModpack.IsLinked}">
+                  <TextBlock Text="Папка" />
+                </Border>
+              </WrapPanel>
+              <TextBlock Classes="secondary" Text="{Binding SelectedModpack.Summary}"
+                         TextTrimming="CharacterEllipsis" MaxLines="1" />
+              <TextBlock Classes="hint" Text="{Binding SelectedModpack.ImportedAt}"
+                         TextTrimming="CharacterEllipsis" MaxLines="1" />
+            </StackPanel>
+            <StackPanel Grid.Column="2" Orientation="Horizontal" Spacing="6" VerticalAlignment="Top">
+              <Button Classes="ghost compact" Content="Открыть папку"
+                      Command="{Binding OpenFolderCommand}"
+                      AutomationProperties.Name="Открыть папку модпака" />
+              <Button Classes="ghost compact" Content="Сделать активной"
+                      IsVisible="{Binding !SelectedModpack.IsActive}"
+                      Command="{Binding SetActiveBuildCommand}"
+                      CommandParameter="{Binding SelectedModpack}"
+                      AutomationProperties.Name="Сделать сборку активной" />
+              <Button Classes="ghost compact" Content="Экспорт .mrpack"
+                      Command="{Binding ExportModpackCommand}"
+                      ToolTip.Tip="Сохранить сборку как .mrpack для Modrinth"
+                      AutomationProperties.Name="Экспортировать сборку в .mrpack" />
+              <Button Classes="danger compact" Content="Удалить"
+                      Command="{Binding DeleteCommand}"
+                      AutomationProperties.Name="Удалить модпак" />
+            </StackPanel>
+          </Grid>
+
+          <Border Classes="notice" IsVisible="{Binding SelectedModpack.HasFileWarning}" Padding="8,6">
+            <TextBlock Classes="warning" Text="{Binding SelectedModpack.FileWarning}" TextWrapping="Wrap" MaxLines="3" />
+          </Border>
+
+          <!-- Facts -->
+          <Border Classes="card">
+            <StackPanel Spacing="8">
+              <TextBlock Classes="section" Text="СВЕДЕНИЯ" />
+              <Grid ColumnDefinitions="*,*" ColumnSpacing="18" RowDefinitions="Auto,Auto" RowSpacing="8">
+                <StackPanel Grid.Row="0" Grid.Column="0" Spacing="1">
+                  <TextBlock Classes="label" Text="Загрузчик" />
+                  <TextBlock Text="{Binding SelectedModpack.Loader}" TextTrimming="CharacterEllipsis" MaxLines="1" />
+                </StackPanel>
+                <StackPanel Grid.Row="0" Grid.Column="1" Spacing="1">
+                  <TextBlock Classes="label" Text="Источник" />
+                  <TextBlock Text="{Binding SelectedModpack.SourceLabel}" TextTrimming="CharacterEllipsis" MaxLines="1" />
+                </StackPanel>
+                <StackPanel Grid.Row="1" Grid.Column="0" Spacing="1" IsVisible="{Binding SelectedModpack.HasCustomRam}">
+                  <TextBlock Classes="label" Text="Память" />
+                  <TextBlock Text="{Binding SelectedModpack.RamLabel}" TextTrimming="CharacterEllipsis" MaxLines="1" />
+                </StackPanel>
+                <StackPanel Grid.Row="1" Grid.Column="1" Spacing="1">
+                  <TextBlock Classes="label" Text="Добавлена" />
+                  <TextBlock Text="{Binding SelectedModpack.ImportedAt}" TextTrimming="CharacterEllipsis" MaxLines="1" />
+                </StackPanel>
+              </Grid>
+            </StackPanel>
+          </Border>
+
+          <!-- Notes -->
+          <Border Classes="card">
+            <StackPanel Spacing="4">
+              <TextBlock Classes="section" Text="ЗАПУСК" />
+              <TextBlock Classes="hint"
+                         Text="Запуск — на экране «Запуск»: выберите карточку сборки и нажмите «Играть»." />
+              <TextBlock Classes="hint"
+                         Text="Удаление переносит сборку в корзину: её можно вернуть, а миры — из бэкапа." />
+            </StackPanel>
+          </Border>
+        </StackPanel>
+      </ScrollViewer>
+
+      <!-- No build selected -->
+      <Border Grid.Column="2" Classes="emptyState" IsVisible="{Binding !HasSelection}"
+              VerticalAlignment="Top" Padding="28">
+        <StackPanel Spacing="10" HorizontalAlignment="Center">
+          <Border Width="46" Height="46" CornerRadius="23" Background="{DynamicResource AccentSubtleBrush}"
+                  HorizontalAlignment="Center">
+            <Path Classes="icon accent" Data="{StaticResource IconSparkle}"
+                  Width="22" Height="22" HorizontalAlignment="Center" />
+          </Border>
+          <TextBlock Classes="emptyTitle" Text="Выберите сборку" IsVisible="{Binding HasAnyBuilds}" />
+          <TextBlock Classes="emptyHint"
+                     Text="Список установленных сборок слева: выберите строку, чтобы увидеть детали и действия."
+                     IsVisible="{Binding HasAnyBuilds}" />
+          <TextBlock Classes="emptyTitle" Text="Модпаков пока нет" IsVisible="{Binding !HasAnyBuilds}" />
+          <TextBlock Classes="emptyHint"
+                     Text="Откройте каталог модпаков, нажмите «Установить» или перетащите .mrpack в окно."
+                     IsVisible="{Binding !HasAnyBuilds}" />
+          <WrapPanel HorizontalAlignment="Center" IsVisible="{Binding !HasAnyBuilds}">
+            <Button Classes="accent" Content="Создать сборку" Margin="0,0,8,6"
+                    Command="{Binding CreateBuildCommand}" />
+            <Button Classes="ghost" Content="Импортировать .mrpack" Margin="0,0,8,6"
+                    Command="{Binding ImportCommand}" />
+            <Button Classes="ghost" Content="Подключить папку" Margin="0,0,8,6"
+                    Command="{Binding AttachFolderCommand}" />
+            <Button Classes="ghost" Content="Каталог модпаков" Margin="0,0,8,6"
+                    Command="{Binding SelectTabCommand}" CommandParameter="catalog" />
+          </WrapPanel>
+        </StackPanel>
+      </Border>
+    </Grid>
+
+    <!-- ============ Каталог модпаков ============ -->
+    <Grid Grid.Row="2" RowDefinitions="Auto,Auto,*" RowSpacing="8"
+          IsVisible="{Binding IsCatalogTab}" ClipToBounds="True">
+      <Border Grid.Row="0" Classes="card" Padding="10">
+        <Grid ColumnDefinitions="*,160,Auto" ColumnSpacing="8">
+          <Border Grid.Column="0" Classes="searchBox">
+            <Grid ColumnDefinitions="Auto,*" ColumnSpacing="8" Margin="10,0">
+              <Path Grid.Column="0" Classes="icon" Data="{StaticResource IconSearch}" />
+              <TextBox Grid.Column="1" Classes="search"
+                       Text="{Binding CatalogQuery}"
+                       Watermark="Поиск модпаков на Modrinth, например cobblemon"
+                       AutomationProperties.Name="Поиск модпаков на Modrinth" />
+            </Grid>
+          </Border>
+          <ComboBox Grid.Column="1"
+                    ItemsSource="{Binding CatalogSortOptions}"
+                    SelectedItem="{Binding CatalogSort}"
+                    HorizontalAlignment="Stretch"
+                    AutomationProperties.Name="Сортировка модпаков" />
+          <Button Grid.Column="2" Classes="accent" Content="Найти"
+                  Command="{Binding SearchCatalogCommand}"
+                  AutomationProperties.Name="Найти модпаки" />
+        </Grid>
+      </Border>
+
+      <Grid Grid.Row="1" ColumnDefinitions="*,Auto" ColumnSpacing="10">
+        <TextBlock Grid.Column="0" Classes="hint" Text="{Binding CatalogStatus}"
+                   TextTrimming="CharacterEllipsis" VerticalAlignment="Center" />
+        <ProgressBar Grid.Column="1" Width="90" Height="4" IsIndeterminate="True"
+                     VerticalAlignment="Center" IsVisible="{Binding IsCatalogBusy}" />
+      </Grid>
+
+      <ScrollViewer Grid.Row="2" VerticalScrollBarVisibility="Auto"
+                    HorizontalScrollBarVisibility="Disabled" ClipToBounds="True">
+        <StackPanel Spacing="4">
+          <ItemsControl ItemsSource="{Binding CatalogResults}">
+            <ItemsControl.ItemsPanel>
+              <ItemsPanelTemplate>
+                <WrapPanel Orientation="Horizontal" />
+              </ItemsPanelTemplate>
+            </ItemsControl.ItemsPanel>
+            <ItemsControl.ItemTemplate>
+              <DataTemplate x:DataType="vm:ModpackCardViewModel">
+                <Border Classes="card" Width="280" MinHeight="170" Margin="0,0,8,8" Padding="10">
+                  <Grid RowDefinitions="Auto,Auto,*,Auto" RowSpacing="7">
+                    <Grid Grid.Row="0" ColumnDefinitions="Auto,*" ColumnSpacing="9">
+                      <Border Grid.Column="0" Width="40" Height="40" CornerRadius="10"
+                              Background="{DynamicResource SurfaceAltBrush}" ClipToBounds="True">
+                        <Panel>
+                          <Path Classes="icon" Data="{StaticResource IconPackage}"
+                                Width="18" Height="18" HorizontalAlignment="Center"
+                                IsVisible="{Binding !HasIcon}" />
+                          <Image Source="{Binding Icon}" Stretch="UniformToFill"
+                                 RenderOptions.BitmapInterpolationMode="HighQuality" />
+                        </Panel>
+                      </Border>
+                      <StackPanel Grid.Column="1" Spacing="1" VerticalAlignment="Center" ClipToBounds="True">
+                        <TextBlock Text="{Binding Title}" FontWeight="SemiBold" FontSize="12"
+                                   TextTrimming="CharacterEllipsis" MaxLines="2" />
+                        <TextBlock Text="{Binding Downloads}" Classes="hint" />
+                      </StackPanel>
+                    </Grid>
+
+                    <TextBlock Grid.Row="1" Text="{Binding Description}" Classes="hint"
+                               TextTrimming="CharacterEllipsis" MaxLines="3" MinHeight="48" />
+
+                    <StackPanel Grid.Row="3" Orientation="Horizontal" Spacing="6">
+                      <Button Classes="accent compact" Content="Установить"
+                              Command="{Binding $parent[UserControl].((vm:ModpacksViewModel)DataContext).InstallCatalogPackCommand}"
+                              CommandParameter="{Binding}"
+                              AutomationProperties.Name="Установить модпак" />
+                      <Button Classes="ghost compact" Content="На Modrinth"
+                              Command="{Binding $parent[UserControl].((vm:ModpacksViewModel)DataContext).OpenCatalogProjectCommand}"
+                              CommandParameter="{Binding}"
+                              AutomationProperties.Name="Открыть страницу модпака на Modrinth" />
+                    </StackPanel>
+                  </Grid>
+                </Border>
+              </DataTemplate>
+            </ItemsControl.ItemTemplate>
+          </ItemsControl>
+
+          <Button Content="Загрузить ещё" HorizontalAlignment="Center" Margin="0,2,0,8"
+                  Command="{Binding LoadMoreCatalogCommand}"
+                  IsVisible="{Binding CatalogHasMore}"
+                  AutomationProperties.Name="Загрузить ещё модпаки" />
+        </StackPanel>
+      </ScrollViewer>
+
+      <Border Grid.Row="2" Classes="emptyState"
+              IsVisible="{Binding !CatalogHasResults}"
+              VerticalAlignment="Top" Padding="28">
+        <StackPanel Spacing="10" HorizontalAlignment="Center">
+          <Border Width="46" Height="46" CornerRadius="23" Background="{DynamicResource AccentSubtleBrush}"
+                  HorizontalAlignment="Center">
+            <Path Classes="icon accent" Data="{StaticResource IconPackage}"
+                  Width="22" Height="22" HorizontalAlignment="Center" />
+          </Border>
+          <TextBlock Classes="emptyTitle" Text="Модпаки не найдены" />
+          <TextBlock Classes="emptyHint"
+                     Text="Введите название сборки или нажмите «Найти», чтобы увидеть популярные модпаки Modrinth." />
+          <Button Classes="accent compact" Content="Повторить поиск"
+                  Command="{Binding SearchCatalogCommand}" HorizontalAlignment="Center" />
+        </StackPanel>
+      </Border>
+    </Grid>
+
+    <!-- ============ Корзина ============ -->
+    <Grid Grid.Row="2" RowDefinitions="Auto,Auto,*" RowSpacing="8"
+          IsVisible="{Binding IsTrashTab}" ClipToBounds="True">
+      <Grid Grid.Row="0" ColumnDefinitions="*,Auto,Auto" ColumnSpacing="7">
+        <TextBlock Grid.Column="0" Classes="hint" Text="{Binding TrashStatus}"
+                   VerticalAlignment="Center" TextTrimming="CharacterEllipsis" />
+        <Button Grid.Column="1" Classes="ghost compact" Content="Бэкапы миров"
+                Command="{Binding OpenBackupsFolderCommand}"
+                ToolTip.Tip="Папка с zip-архивами миров удалённых сборок"
+                AutomationProperties.Name="Открыть папку бэкапов миров" />
+        <Button Grid.Column="2" Classes="danger compact" Content="Очистить корзину"
+                Command="{Binding EmptyTrashCommand}"
+                IsEnabled="{Binding HasTrash}"
+                AutomationProperties.Name="Очистить корзину навсегда" />
+      </Grid>
+
+      <TextBlock Grid.Row="1" Classes="hint"
+                 Text="Удалённые сборки лежат здесь, пока вы не очистите корзину. Бэкапы миров не удаляются."
+                 TextWrapping="Wrap" />
+
+      <ListBox Grid.Row="2" Classes="plain"
+               ItemsSource="{Binding TrashItems}"
+               AutomationProperties.Name="Удалённые сборки">
+        <ListBox.ItemTemplate>
+          <DataTemplate x:DataType="vm:TrashItemViewModel">
+            <Border Classes="card" Padding="10">
+              <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="9">
+                <Border Grid.Column="0" Classes="iconTile" Width="34" Height="34">
+                  <TextBlock Text="{Binding Initials}" Classes="accent" FontWeight="Bold"
+                             FontSize="11" HorizontalAlignment="Center" VerticalAlignment="Center" />
+                </Border>
+                <StackPanel Grid.Column="1" Spacing="2" VerticalAlignment="Center" ClipToBounds="True">
+                  <TextBlock Text="{Binding Name}" FontWeight="SemiBold" FontSize="12"
+                             TextTrimming="CharacterEllipsis" MaxLines="1" />
+                  <TextBlock Text="{Binding Summary}" Classes="hint"
+                             TextTrimming="CharacterEllipsis" MaxLines="1" />
+                  <TextBlock Text="{Binding DeletedAt}" Classes="hint" FontSize="11" />
+                </StackPanel>
+                <StackPanel Grid.Column="2" Orientation="Horizontal" Spacing="6" VerticalAlignment="Center">
+                  <Button Classes="ghost compact" Content="Восстановить"
+                          Command="{Binding $parent[UserControl].((vm:ModpacksViewModel)DataContext).RestoreTrashCommand}"
+                          CommandParameter="{Binding}"
+                          AutomationProperties.Name="Восстановить сборку из корзины" />
+                  <Button Classes="danger compact" Content="Удалить навсегда"
+                          Command="{Binding $parent[UserControl].((vm:ModpacksViewModel)DataContext).DeleteTrashCommand}"
+                          CommandParameter="{Binding}"
+                          AutomationProperties.Name="Удалить сборку из корзины навсегда" />
+                </StackPanel>
+              </Grid>
+            </Border>
+          </DataTemplate>
+        </ListBox.ItemTemplate>
+      </ListBox>
+
+      <Border Grid.Row="2" Classes="emptyState" IsVisible="{Binding !HasTrash}"
+              VerticalAlignment="Top" Padding="28">
+        <StackPanel Spacing="10" HorizontalAlignment="Center">
+          <Border Width="46" Height="46" CornerRadius="23" Background="{DynamicResource AccentSubtleBrush}"
+                  HorizontalAlignment="Center">
+            <Path Classes="icon accent" Data="{StaticResource IconTrash}"
+                  Width="22" Height="22" HorizontalAlignment="Center" />
+          </Border>
+          <TextBlock Classes="emptyTitle" Text="Корзина пуста" />
+          <TextBlock Classes="emptyHint"
+                     Text="Удалённые сборки появятся здесь, и их можно будет вернуть одним нажатием." />
+          <WrapPanel HorizontalAlignment="Center">
+            <Button Classes="ghost compact" Content="Бэкапы миров" Margin="0,0,8,0"
+                    Command="{Binding OpenBackupsFolderCommand}" />
+            <Button Classes="ghost compact" Content="К сборкам"
+                    Command="{Binding SelectTabCommand}" CommandParameter="builds" />
+          </WrapPanel>
+        </StackPanel>
+      </Border>
+
+      <ProgressBar Grid.Row="0" HorizontalAlignment="Right" Width="60" Height="4"
+                   IsIndeterminate="True" VerticalAlignment="Center"
+                   IsVisible="{Binding IsTrashBusy}" />
+    </Grid>
+  </Grid>
+</UserControl>

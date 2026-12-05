@@ -1,0 +1,50 @@
+﻿
+Microsoft Visual Studio Solution File, Format Version 12.00
+# Visual Studio Version 17
+VisualStudioVersion = 17.0.31903.59
+MinimumVisualStudioVersion = 10.0.40219.1
+Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "src", "src", "{D012EE40-95DD-4546-AF1E-888096DC29C6}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "MineLauncher.Core", "src\MineLauncher.Core\MineLauncher.Core.csproj", "{1D168425-7926-4D2A-922C-A21089ED0032}"
+EndProject
+Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "tests", "tests", "{02015CF1-1A50-41A0-8F43-9909B06E5DF2}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "MineLauncher.Core.Tests", "tests\MineLauncher.Core.Tests\MineLauncher.Core.Tests.csproj", "{8C3D5C77-96E6-40D9-BAF5-B60288B9866C}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "MineLauncher.App", "src\MineLauncher.App\MineLauncher.App.csproj", "{DA92F0EC-8E86-413F-9B0E-500EBBBFEDF4}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "MineLauncher.App.Tests", "tests\MineLauncher.App.Tests\MineLauncher.App.Tests.csproj", "{6ADE18A3-B619-404E-B5EC-C964CA3ED1F9}"
+EndProject
+Global
+	GlobalSection(SolutionConfigurationPlatforms) = preSolution
+		Debug|Any CPU = Debug|Any CPU
+		Release|Any CPU = Release|Any CPU
+	EndGlobalSection
+	GlobalSection(SolutionProperties) = preSolution
+		HideSolutionNode = FALSE
+	EndGlobalSection
+	GlobalSection(ProjectConfigurationPlatforms) = postSolution
+		{1D168425-7926-4D2A-922C-A21089ED0032}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{1D168425-7926-4D2A-922C-A21089ED0032}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{1D168425-7926-4D2A-922C-A21089ED0032}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{1D168425-7926-4D2A-922C-A21089ED0032}.Release|Any CPU.Build.0 = Release|Any CPU
+		{8C3D5C77-96E6-40D9-BAF5-B60288B9866C}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{8C3D5C77-96E6-40D9-BAF5-B60288B9866C}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{8C3D5C77-96E6-40D9-BAF5-B60288B9866C}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{8C3D5C77-96E6-40D9-BAF5-B60288B9866C}.Release|Any CPU.Build.0 = Release|Any CPU
+		{DA92F0EC-8E86-413F-9B0E-500EBBBFEDF4}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{DA92F0EC-8E86-413F-9B0E-500EBBBFEDF4}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{DA92F0EC-8E86-413F-9B0E-500EBBBFEDF4}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{DA92F0EC-8E86-413F-9B0E-500EBBBFEDF4}.Release|Any CPU.Build.0 = Release|Any CPU
+		{6ADE18A3-B619-404E-B5EC-C964CA3ED1F9}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{6ADE18A3-B619-404E-B5EC-C964CA3ED1F9}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{6ADE18A3-B619-404E-B5EC-C964CA3ED1F9}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{6ADE18A3-B619-404E-B5EC-C964CA3ED1F9}.Release|Any CPU.Build.0 = Release|Any CPU
+	EndGlobalSection
+	GlobalSection(NestedProjects) = preSolution
+		{1D168425-7926-4D2A-922C-A21089ED0032} = {D012EE40-95DD-4546-AF1E-888096DC29C6}
+		{8C3D5C77-96E6-40D9-BAF5-B60288B9866C} = {02015CF1-1A50-41A0-8F43-9909B06E5DF2}
+		{DA92F0EC-8E86-413F-9B0E-500EBBBFEDF4} = {D012EE40-95DD-4546-AF1E-888096DC29C6}
+		{6ADE18A3-B619-404E-B5EC-C964CA3ED1F9} = {02015CF1-1A50-41A0-8F43-9909B06E5DF2}
+	EndGlobalSection
+EndGlobal

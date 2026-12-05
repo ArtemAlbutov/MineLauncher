@@ -1,0 +1,39 @@
+﻿<Project>
+  <PropertyGroup>
+    <!--
+      Единственный источник версии: его читают App и Core, из него выводится User-Agent (LauncherVersion),
+      и из него же берёт номер build_release.ps1. Поднимать версию только здесь.
+    -->
+    <Version>1.11.3</Version>
+    <AssemblyVersion>1.11.3.0</AssemblyVersion>
+    <FileVersion>1.11.3.0</FileVersion>
+
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <LangVersion>12.0</LangVersion>
+    <TreatWarningsAsErrors>false</TreatWarningsAsErrors>
+
+    <!-- The default analyzer set stays on; security rules are raised in .editorconfig. -->
+    <EnableNETAnalyzers>true</EnableNETAnalyzers>
+
+    <!--
+      The launcher is Windows-only by design (DPAPI, junctions, %APPDATA%), so CA1416 platform checks are
+      noise here. Nullable (CS86xx) warnings stay enabled everywhere.
+    -->
+    <NoWarn>$(NoWarn);CA1416</NoWarn>
+  </PropertyGroup>
+</Project>
+
+
+
+
+
+
+
+
+
+
+
+
+
+

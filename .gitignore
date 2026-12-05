@@ -1,0 +1,33 @@
+.tools/
+.tmp/
+bin/
+obj/
+.vs/
+.idea/
+*.user
+TestResults/
+publish/
+publish-*/
+releases/
+releases-*/
+releases_archive_*/
+feed/
+feed-*/
+_webui-revert/
+*.nupkg
+appsettings.Local.json
+# Generated from ELY_CLIENT_SECRET for a distributed build; never committed.
+appsettings.Release.json
+.gigatool/
+.multitool/
+
+# Artwork and audit screenshots are not part of the build.
+screenshots/
+mockups/
+shot-*.png
+launcher-shot.png
+
+netlify.local.json
+
+# Local tool logs are not part of the build.
+*.log

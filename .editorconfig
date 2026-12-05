@@ -1,0 +1,14 @@
+root = true
+
+[*.cs]
+# Security analyzers are the useful subset for this codebase. The full recommended set reports
+# hundreds of style suggestions on existing code, which would bury real findings.
+dotnet_analyzer_diagnostic.category-Security.severity = warning
+
+# Offline UUIDs use MD5 because Minecraft's offline mode does; this is an identifier, not a hash
+# that protects anything. See OfflineAuthProvider.CreateOfflineUuid.
+dotnet_diagnostic.CA5351.severity = none
+
+# Modrinth identifies files by SHA-1 (the API contract), and the image cache key is not a security
+# boundary. Neither use authenticates anything.
+dotnet_diagnostic.CA5350.severity = none
