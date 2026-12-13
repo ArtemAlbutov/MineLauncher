@@ -42,6 +42,12 @@ public partial class LogsViewModel : ObservableObject
     /// <summary>Bulk collection: one Reset per flush instead of one notification per line.</summary>
     public RangeObservableCollection<LogLine> Lines { get; } = new();
 
+    /// <summary>Launcher-side messages: settings, downloads, launch steps.</summary>
+    public RangeObservableCollection<LogLine> LauncherLines { get; } = new();
+
+    /// <summary>Minecraft process output: stdout and stderr.</summary>
+    public RangeObservableCollection<LogLine> GameLines { get; } = new();
+
     public string LogDirectory { get; }
 
     [ObservableProperty]
@@ -89,6 +95,8 @@ public partial class LogsViewModel : ObservableObject
         }
 
         Lines.ClearFast();
+        LauncherLines.ClearFast();
+        GameLines.ClearFast();
         Status = "Лог очищен";
         LinesChanged?.Invoke(this, EventArgs.Empty);
     }
@@ -167,9 +175,22 @@ public partial class LogsViewModel : ObservableObject
 
         Lines.AddRange(batch);
 
+        var launcher = batch.Where(l => l.IsLauncher).ToList();
+        var game = batch.Where(l => !l.IsLauncher).ToList();
+        if (launcher.Count > 0)
+            LauncherLines.AddRange(launcher);
+        if (game.Count > 0)
+            GameLines.AddRange(game);
+
         var overflow = Lines.Count - MaxLines;
         if (overflow > 0)
+        {
             Lines.TrimStart(overflow);
+            if (LauncherLines.Count > MaxLines)
+                LauncherLines.TrimStart(LauncherLines.Count - MaxLines);
+            if (GameLines.Count > MaxLines)
+                GameLines.TrimStart(GameLines.Count - MaxLines);
+        }
 
         Status = $"Строк: {Lines.Count}";
         LinesChanged?.Invoke(this, EventArgs.Empty);

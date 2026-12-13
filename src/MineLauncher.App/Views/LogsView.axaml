@@ -12,7 +12,7 @@
     <Grid Grid.Row="0" ColumnDefinitions="*,Auto" ColumnSpacing="16">
       <StackPanel Grid.Column="0" Spacing="4" VerticalAlignment="Center">
         <TextBlock Classes="pageTitle" Text="Логи" />
-        <TextBlock Classes="hint" Text="Вывод игры и лаунчера в реальном времени." />
+        <TextBlock Classes="hint" Text="Два потока рядом: что делает лаунчер и что пишет игра." />
       </StackPanel>
       <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="8" VerticalAlignment="Center">
         <Button Classes="outlined m3pill" Content="Очистить"
@@ -27,10 +27,10 @@
       </StackPanel>
     </Grid>
 
-    <!-- Toolbar: filter first, then the reading options. -->
+    <!-- Toolbar: the filter drives both panes. -->
     <Border Grid.Row="1" Classes="m3card" Padding="12">
       <Grid RowDefinitions="Auto,Auto" RowSpacing="10">
-        <Grid Grid.Row="0" ColumnDefinitions="*,Auto,Auto,Auto" ColumnSpacing="10">
+        <Grid Grid.Row="0" ColumnDefinitions="*,Auto,Auto" ColumnSpacing="10">
           <Border Grid.Column="0" Classes="m3panel" Padding="0" MinHeight="38">
             <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="8" Margin="12,0">
               <Path Grid.Column="0" Classes="icon small" Data="{StaticResource IconSearch}" />
@@ -52,11 +52,7 @@
           <CheckBox Grid.Column="1" Content="Следовать" IsChecked="{Binding Follow}"
                     VerticalAlignment="Center"
                     AutomationProperties.Name="Автоматически прокручивать к новым строкам" />
-          <Button Grid.Column="2" Classes="m3chip" Content="В конец"
-                  Click="OnScrollToEndClick"
-                  ToolTip.Tip="Прокрутить консоль к последней строке"
-                  AutomationProperties.Name="Прокрутить логи в конец" />
-          <ToggleButton Grid.Column="3" x:Name="WrapToggle" Classes="m3chip" Content="Перенос"
+          <ToggleButton Grid.Column="2" x:Name="WrapToggle" Classes="m3chip" Content="Перенос"
                         Checked="OnWrapToggled" Unchecked="OnWrapToggled"
                         ToolTip.Tip="Переносить длинные строки по словам"
                         AutomationProperties.Name="Перенос строк в логах" />
@@ -67,80 +63,108 @@
       </Grid>
     </Border>
 
-    <!-- Console: the one place in the app that is allowed to look like a terminal. -->
-    <Border Grid.Row="2"
-            Background="{DynamicResource ConsoleBackgroundBrush}"
-            BorderBrush="{DynamicResource BorderSubtleBrush}" BorderThickness="1"
-            CornerRadius="{DynamicResource RadiusXLarge}"
-            ClipToBounds="True">
-      <Grid RowDefinitions="Auto,*">
-        <Border Grid.Row="0" Padding="16,10"
-                Background="{DynamicResource SurfaceSunkenBrush}"
-                BorderBrush="{DynamicResource BorderSubtleBrush}" BorderThickness="0,0,0,1">
-          <Grid ColumnDefinitions="*,Auto">
-            <StackPanel Grid.Column="0" Orientation="Horizontal" Spacing="9" VerticalAlignment="Center">
-              <Border Classes="statusGlyph" Classes.ok="{Binding Follow}">
-                <TextBlock Text="●" FontSize="7" />
-              </Border>
-              <TextBlock Classes="label" Text="КОНСОЛЬ" VerticalAlignment="Center" />
-            </StackPanel>
-            <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="6" VerticalAlignment="Center">
-              <Border Classes="m3chip" Padding="8,3">
-                <TextBlock Text="stdout" FontSize="10" />
-              </Border>
-              <Border Classes="m3chip" Padding="8,3">
-                <TextBlock Text="stderr" FontSize="10" />
-              </Border>
-              <Border Classes="m3chip" Padding="8,3">
-                <TextBlock Text="launcher" FontSize="10" />
-              </Border>
+    <!-- Two consoles: the launcher's own log and the game process output. -->
+    <Grid Grid.Row="2" ColumnDefinitions="*,*" ColumnSpacing="14" ClipToBounds="True">
+
+      <Border Grid.Column="0" Background="{DynamicResource ConsoleBackgroundBrush}"
+              BorderBrush="{DynamicResource BorderSubtleBrush}" BorderThickness="1"
+              CornerRadius="{DynamicResource RadiusXLarge}" ClipToBounds="True">
+        <Grid RowDefinitions="Auto,*">
+          <Border Grid.Row="0" Padding="14,10" Background="{DynamicResource SurfaceSunkenBrush}"
+                  BorderBrush="{DynamicResource BorderSubtleBrush}" BorderThickness="0,0,0,1">
+            <Grid ColumnDefinitions="*,Auto">
+              <StackPanel Grid.Column="0" Orientation="Horizontal" Spacing="8" VerticalAlignment="Center">
+                <Border Classes="statusGlyph" Classes.ok="{Binding Follow}">
+                  <TextBlock Text="●" FontSize="7" />
+                </Border>
+                <TextBlock Classes="label" Text="ЛОГИ ЛАУНЧЕРА" VerticalAlignment="Center" />
+              </StackPanel>
+              <TextBlock Grid.Column="1" Classes="hint" FontSize="10" Text="настройки · загрузки"
+                         VerticalAlignment="Center" />
+            </Grid>
+          </Border>
+
+          <Grid Grid.Row="1">
+            <ListBox x:Name="LauncherList"
+                     Classes="console"
+                     ScrollViewer.VerticalScrollBarVisibility="Auto"
+                     ScrollViewer.HorizontalScrollBarVisibility="Auto"
+                     AutomationProperties.Name="Лог лаунчера">
+              <ListBox.ItemTemplate>
+                <DataTemplate x:DataType="core:LogLine">
+                  <Grid ColumnDefinitions="58,*" ColumnSpacing="8">
+                    <TextBlock Grid.Column="0" Classes="mono"
+                               Text="{Binding Timestamp, StringFormat='{}{0:HH:mm:ss}'}"
+                               Foreground="{DynamicResource TextTertiaryBrush}" />
+                    <TextBlock Grid.Column="1" Classes="mono logText" Text="{Binding Text}" />
+                  </Grid>
+                </DataTemplate>
+              </ListBox.ItemTemplate>
+            </ListBox>
+
+            <StackPanel x:Name="EmptyLauncher" Spacing="8"
+                        HorizontalAlignment="Center" VerticalAlignment="Center" IsVisible="False">
+              <Path Classes="icon accent" Data="{StaticResource IconInfo}"
+                    Width="22" Height="22" HorizontalAlignment="Center" />
+              <TextBlock Classes="hint" TextAlignment="Center" MaxWidth="260"
+                         Text="Здесь появятся шаги лаунчера: проверка обновлений, установка, запуск игры." />
             </StackPanel>
           </Grid>
-        </Border>
-
-        <Grid Grid.Row="1">
-          <ListBox x:Name="LogList"
-                   Classes="console"
-                   ScrollViewer.VerticalScrollBarVisibility="Auto"
-                   ScrollViewer.HorizontalScrollBarVisibility="Auto"
-                   AutomationProperties.Name="Лог Minecraft">
-            <ListBox.ItemTemplate>
-              <DataTemplate x:DataType="core:LogLine">
-                <Grid ColumnDefinitions="64,64,*" ColumnSpacing="10">
-                  <TextBlock Grid.Column="0" Classes="mono"
-                             Text="{Binding Timestamp, StringFormat='{}{0:HH:mm:ss}'}"
-                             Foreground="{DynamicResource TextTertiaryBrush}" />
-                  <TextBlock Grid.Column="1" Classes="mono"
-                             Text="{Binding Source}"
-                             Classes.accent="{Binding Source, Converter={x:Static conv:LogLineConverters.IsLauncher}}"
-                             Foreground="{DynamicResource TextTertiaryBrush}" />
-                  <TextBlock Grid.Column="2" Classes="mono logText"
-                             Classes.error="{Binding IsError}"
-                             Classes.warning="{Binding Text, Converter={x:Static conv:LogLineConverters.IsWarning}}"
-                             Text="{Binding Text}" />
-                </Grid>
-              </DataTemplate>
-            </ListBox.ItemTemplate>
-          </ListBox>
-
-          <!-- Cold log or no filter matches: a calm hint instead of an empty black box. -->
-          <StackPanel x:Name="EmptyLog" Spacing="10"
-                      HorizontalAlignment="Center" VerticalAlignment="Center"
-                      IsVisible="False">
-            <Border Width="52" Height="52" CornerRadius="26" Background="{DynamicResource AccentSubtleBrush}"
-                    HorizontalAlignment="Center">
-              <Path Classes="icon accent" Data="{StaticResource IconTerminal}"
-                    Width="24" Height="24" HorizontalAlignment="Center" />
-            </Border>
-            <TextBlock x:Name="EmptyLogTitle" Classes="m3title" Text="Логов пока нет"
-                       HorizontalAlignment="Center" />
-            <TextBlock x:Name="EmptyLogHint" Classes="hint" TextAlignment="Center"
-                       Text="Запустите игру — вывод появится здесь." />
-            <Button Classes="outlined m3pill" Content="Открыть папку логов"
-                    Command="{Binding OpenFolderCommand}" HorizontalAlignment="Center" />
-          </StackPanel>
         </Grid>
-      </Grid>
-    </Border>
+      </Border>
+
+      <Border Grid.Column="1" Background="{DynamicResource ConsoleBackgroundBrush}"
+              BorderBrush="{DynamicResource BorderSubtleBrush}" BorderThickness="1"
+              CornerRadius="{DynamicResource RadiusXLarge}" ClipToBounds="True">
+        <Grid RowDefinitions="Auto,*">
+          <Border Grid.Row="0" Padding="14,10" Background="{DynamicResource SurfaceSunkenBrush}"
+                  BorderBrush="{DynamicResource BorderSubtleBrush}" BorderThickness="0,0,0,1">
+            <Grid ColumnDefinitions="*,Auto">
+              <StackPanel Grid.Column="0" Orientation="Horizontal" Spacing="8" VerticalAlignment="Center">
+                <Border Classes="statusGlyph" Classes.ok="{Binding Follow}">
+                  <TextBlock Text="●" FontSize="7" />
+                </Border>
+                <TextBlock Classes="label" Text="ЛОГИ ИГРЫ" VerticalAlignment="Center" />
+              </StackPanel>
+              <TextBlock Grid.Column="1" Classes="hint" FontSize="10" Text="stdout · stderr"
+                         VerticalAlignment="Center" />
+            </Grid>
+          </Border>
+
+          <Grid Grid.Row="1">
+            <ListBox x:Name="GameList"
+                     Classes="console"
+                     ScrollViewer.VerticalScrollBarVisibility="Auto"
+                     ScrollViewer.HorizontalScrollBarVisibility="Auto"
+                     AutomationProperties.Name="Лог Minecraft">
+              <ListBox.ItemTemplate>
+                <DataTemplate x:DataType="core:LogLine">
+                  <Grid ColumnDefinitions="58,58,*" ColumnSpacing="8">
+                    <TextBlock Grid.Column="0" Classes="mono"
+                               Text="{Binding Timestamp, StringFormat='{}{0:HH:mm:ss}'}"
+                               Foreground="{DynamicResource TextTertiaryBrush}" />
+                    <TextBlock Grid.Column="1" Classes="mono"
+                               Text="{Binding Source}"
+                               Foreground="{DynamicResource TextTertiaryBrush}" />
+                    <TextBlock Grid.Column="2" Classes="mono logText"
+                               Classes.error="{Binding IsError}"
+                               Classes.warning="{Binding Text, Converter={x:Static conv:LogLineConverters.IsWarning}}"
+                               Text="{Binding Text}" />
+                  </Grid>
+                </DataTemplate>
+              </ListBox.ItemTemplate>
+            </ListBox>
+
+            <StackPanel x:Name="EmptyGame" Spacing="8"
+                        HorizontalAlignment="Center" VerticalAlignment="Center" IsVisible="False">
+              <Path Classes="icon accent" Data="{StaticResource IconTerminal}"
+                    Width="22" Height="22" HorizontalAlignment="Center" />
+              <TextBlock Classes="hint" TextAlignment="Center" MaxWidth="260"
+                         Text="Запустите игру — здесь появится её вывод в реальном времени." />
+            </StackPanel>
+          </Grid>
+        </Grid>
+      </Border>
+    </Grid>
   </Grid>
 </UserControl>

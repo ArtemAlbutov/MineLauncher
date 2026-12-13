@@ -10,7 +10,16 @@ using MineLauncher.Core.Services;
 namespace MineLauncher.Core.Modpacks;
 
 /// <summary>Progress of one mod installation, downloaded files and resolved mod names.</summary>
-public sealed record InstallProgress(int Done, int Total, string CurrentFile);
+/// <param name="Bytes">Downloaded bytes of the file being fetched right now.</param>
+/// <param name="TotalBytes">Expected size of that file; zero when the server did not send one.</param>
+/// <param name="BytesPerSecond">Measured speed over the last reporting window.</param>
+public sealed record InstallProgress(
+    int Done,
+    int Total,
+    string CurrentFile,
+    long Bytes = 0,
+    long TotalBytes = 0,
+    double BytesPerSecond = 0);
 
 /// <param name="InstalledMods">Names of the mods that were actually downloaded (dependencies included).</param>
 /// <param name="SkippedMods">Mods that were already present and were not touched.</param>
@@ -182,6 +191,9 @@ public sealed class ModInstaller
     };
 
     private readonly ModrinthClient _client;
+    /// <summary>A download that produces no bytes for this long is dead: the CDN connection stalled.</summary>
+    private const int StallTimeoutSeconds = 30;
+
     private readonly HttpClient _httpClient;
     private readonly ILogger<ModInstaller> _logger;
 
@@ -978,7 +990,11 @@ public sealed class ModInstaller
                     DownloadOutcome outcome;
                     try
                     {
-                        var staged = await StageDownloadAsync(item, modpackDir, token).ConfigureAwait(false);
+                        var staged = await StageDownloadAsync(
+                                item, modpackDir, token,
+                                (bytes, total, speed) => progress?.Report(new InstallProgress(
+                                    Volatile.Read(ref done), toInstall.Count, item.FileName, bytes, total, speed)))
+                            .ConfigureAwait(false);
                         outcome = new DownloadOutcome(item, staged.Error, staged.TemporaryPath, staged.TargetPath);
                     }
                     catch (Exception ex) when (ex is not OperationCanceledException)
@@ -1613,7 +1629,10 @@ public sealed class ModInstaller
         string? TargetPath);
 
     private async Task<(string? Error, string? TemporaryPath, string? TargetPath)> StageDownloadAsync(
-        PlannedMod item, string modpackDir, CancellationToken cancellationToken)
+        PlannedMod item,
+        string modpackDir,
+        CancellationToken cancellationToken,
+        Action<long, long, double>? onProgress = null)
     {
         // Absolute, normalized target: the download lands in <modpackDir>/<mods|resourcepacks|shaderpacks>/, never
         // in a folder that merely shares the file name (another build, the linked game directory).
@@ -1635,7 +1654,11 @@ public sealed class ModInstaller
 
             await using (var source = await response.Content.ReadAsStreamAsync(cancellationToken).ConfigureAwait(false))
             await using (var file = File.Create(tmp))
-                await source.CopyToAsync(file, cancellationToken).ConfigureAwait(false);
+            {
+                await CopyWithProgressAsync(
+                        source, file, response.Content.Headers.ContentLength ?? 0, onProgress, cancellationToken)
+                    .ConfigureAwait(false);
+            }
 
             // An empty published hash (placeholder file) cannot be verified: the download is accepted as is.
             // A non-empty hash is the guard against a hijacked mirror or a truncated download.
@@ -1662,6 +1685,62 @@ public sealed class ModInstaller
             TryDelete(tmp);
             throw;
         }
+    }
+
+    /// <summary>
+    /// Streams one file while reporting bytes and speed. A read that produces nothing for
+    /// <see cref="StallTimeoutSeconds"/> is treated as a dead CDN connection instead of an endless download.
+    /// </summary>
+    private static async Task CopyWithProgressAsync(
+        Stream source,
+        Stream target,
+        long expectedBytes,
+        Action<long, long, double>? onProgress,
+        CancellationToken cancellationToken)
+    {
+        const int bufferSize = 128 * 1024;
+        var buffer = new byte[bufferSize];
+
+        long received = 0;
+        long windowBytes = 0;
+        var window = System.Diagnostics.Stopwatch.StartNew();
+        var total = System.Diagnostics.Stopwatch.StartNew();
+
+        while (true)
+        {
+            using var readTimeout = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken);
+            readTimeout.CancelAfter(TimeSpan.FromSeconds(StallTimeoutSeconds));
+
+            int read;
+            try
+            {
+                read = await source.ReadAsync(buffer, readTimeout.Token).ConfigureAwait(false);
+            }
+            catch (OperationCanceledException) when (!cancellationToken.IsCancellationRequested)
+            {
+                throw new HttpRequestException(
+                    $"сервер не отдаёт данные дольше {StallTimeoutSeconds} с");
+            }
+
+            if (read == 0)
+                break;
+
+            await target.WriteAsync(buffer.AsMemory(0, read), cancellationToken).ConfigureAwait(false);
+            received += read;
+            windowBytes += read;
+
+            if (window.ElapsedMilliseconds >= 200 || received == expectedBytes)
+            {
+                var seconds = Math.Max(0.001, window.Elapsed.TotalSeconds);
+                onProgress?.Invoke(received, expectedBytes, windowBytes / seconds);
+                windowBytes = 0;
+                window.Restart();
+            }
+        }
+
+        // The whole file is on disk: report the final state so the bar lands on 100% for this file.
+        var average = total.Elapsed.TotalSeconds > 0 ? received / total.Elapsed.TotalSeconds : 0;
+        onProgress?.Invoke(received, expectedBytes > 0 ? expectedBytes : received, average);
     }
 
     /// <summary>

@@ -626,6 +626,22 @@ public partial class ModsCatalogViewModel : ObservableObject
 
     public Action<string>? OpenDetailsById { get; set; }
 
+    /// <summary>"4,2 МБ из 12,0 МБ · 1,8 МБ/с" while a file is downloading.</summary>
+    [ObservableProperty]
+    private string _downloadSpeedLabel = string.Empty;
+
+    private static string Size(long bytes) => bytes switch
+    {
+        >= 1024L * 1024 * 1024 => $"{bytes / (1024.0 * 1024 * 1024):0.0} ГБ",
+        >= 1024 * 1024 => $"{bytes / (1024.0 * 1024):0.0} МБ",
+        >= 1024 => $"{bytes / 1024.0:0} КБ",
+        _ => $"{bytes} Б"
+    };
+
+    private static string Speed(double bytesPerSecond) => bytesPerSecond <= 0 ? "0 КБ"
+        : bytesPerSecond >= 1024 * 1024 ? $"{bytesPerSecond / (1024 * 1024):0.0} МБ"
+        : $"{bytesPerSecond / 1024:0} КБ";
+
     private bool CanInstallMod() => !IsBusy && SelectedModpack is not null;
 
     [RelayCommand(CanExecute = nameof(CanInstallMod))]
@@ -655,7 +671,16 @@ public partial class ModsCatalogViewModel : ObservableObject
         {
             var progress = new Progress<InstallProgress>(p =>
             {
+                if (p.TotalBytes > 0)
+                {
+                    Progress = Math.Clamp(p.Bytes * 100.0 / p.TotalBytes, 0, 100);
+                    DownloadSpeedLabel = $"{Size(p.Bytes)} из {Size(p.TotalBytes)} · {Speed(p.BytesPerSecond)}/с";
+                    Status = $"{verb} «{card.Title}»: {DownloadSpeedLabel}";
+                    return;
+                }
+
                 Progress = p.Total > 0 ? Math.Clamp(p.Done * 100.0 / p.Total, 0, 100) : 0;
+                DownloadSpeedLabel = string.Empty;
                 Status = p.CurrentFile.Length == 0
                     ? $"{verb} «{card.Title}»..."
                     : $"{verb}: {p.CurrentFile}";
@@ -715,6 +740,7 @@ public partial class ModsCatalogViewModel : ObservableObject
         finally
         {
             IsBusy = false;
+            DownloadSpeedLabel = string.Empty;
         }
     }
 

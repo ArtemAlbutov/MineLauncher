@@ -4,6 +4,7 @@
              x:DataType="vm:MainWindowViewModel"
              xmlns:vm="using:MineLauncher.App.ViewModels">
 
+  <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
   <StackPanel Spacing="14" Margin="20">
 
     <!-- Header -->
@@ -169,4 +170,5 @@
                Text="Токены хранятся в DPAPI. Пароль не покидает браузер."
                TextWrapping="Wrap" />
   </StackPanel>
+  </ScrollViewer>
 </UserControl>

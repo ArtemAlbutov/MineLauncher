@@ -6,5 +6,8 @@ public sealed record LogLine(DateTimeOffset Timestamp, string Source, string Tex
 {
     public bool IsError => string.Equals(Source, "stderr", StringComparison.OrdinalIgnoreCase);
 
+    /// <summary>True for lines the launcher writes itself; false for the game process output.</summary>
+    public bool IsLauncher => string.Equals(Source, "launcher", StringComparison.OrdinalIgnoreCase);
+
     public static LogLine Launcher(string text) => new(DateTimeOffset.Now, "launcher", text);
 }
